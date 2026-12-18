@@ -1,0 +1,210 @@
+:root {
+  --bg: #080d1e;
+  --panel: #101832;
+  --panel2: #131d3b;
+  --line: #26345f;
+  --text: #f5f7ff;
+  --muted: #aab6d8;
+  --purple: #7138ff;
+  --blue: #168cff;
+  --green: #13d6a0;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at 15% 15%, #25135c 0, transparent 35%),
+    radial-gradient(circle at 85% 85%, #102e5c 0, transparent 35%),
+    var(--bg);
+  color: var(--text);
+  font-family: Arial, sans-serif;
+}
+
+.auth-container {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 30px 16px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+  color: var(--text);
+  font-size: 22px;
+  font-weight: 800;
+  margin-bottom: 28px;
+}
+
+.brand small {
+  display: block;
+  color: var(--muted);
+  font-size: 11px;
+  letter-spacing: 2px;
+  margin-top: 3px;
+}
+
+.brand-icon {
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  background: linear-gradient(135deg, var(--purple), var(--blue));
+  font-size: 27px;
+  box-shadow: 0 5px 25px #7138ff66;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 440px;
+  background: linear-gradient(145deg, #121d3b, #0c142b);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  padding: 34px;
+  box-shadow: 0 25px 80px #0008;
+}
+
+.welcome {
+  text-align: center;
+  margin-bottom: 28px;
+}
+
+.welcome h1 {
+  font-size: 29px;
+  margin-bottom: 10px;
+}
+
+.welcome p {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.tabs {
+  display: flex;
+  background: #080f24;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 5px;
+  margin-bottom: 27px;
+}
+
+.tab {
+  flex: 1;
+  padding: 12px 8px;
+  background: transparent;
+  border: none;
+  color: var(--muted);
+  border-radius: 9px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.tab.active {
+  background: linear-gradient(110deg, var(--purple), var(--blue));
+  color: white;
+}
+
+form label {
+  display: block;
+  margin: 17px 0 9px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+form input {
+  width: 100%;
+  height: 49px;
+  padding: 0 15px;
+  background: #080f24;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  outline: none;
+  color: white;
+  font-size: 14px;
+  transition: 0.2s;
+}
+
+form input::placeholder {
+  color: #7180a5;
+}
+
+form input:focus {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px #168cff20;
+}
+
+.forgot {
+  text-align: right;
+  margin-top: 13px;
+}
+
+.forgot a {
+  color: #63aaff;
+  font-size: 13px;
+  text-decoration: none;
+}
+
+.submit-btn {
+  width: 100%;
+  height: 51px;
+  margin-top: 25px;
+  border: none;
+  border-radius: 11px;
+  background: linear-gradient(110deg, var(--purple), var(--blue));
+  color: white;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: 0.25s;
+}
+
+.submit-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 25px #7138ff55;
+}
+
+.hidden {
+  display: none;
+}
+
+.security {
+  text-align: center;
+  margin-top: 25px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.footer {
+  color: #7885a7;
+  font-size: 12px;
+  margin-top: 25px;
+  text-align: center;
+}
+
+@media (max-width: 480px) {
+  .auth-card {
+    padding: 25px 20px;
+  }
+
+  .welcome h1 {
+    font-size: 25px;
+  }
+
+  .brand {
+    font-size: 20px;
+  }
+}
