@@ -1,162 +1,432 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <link rel="stylesheet" href="style.css">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="LEXVORA — upload, manage and share your code projects.">
-  <title>LEXVORA — Project Dashboard</title>
+  <meta name="description" content="LEXVORA Platform - Upload, manage and share your projects.">
+  <title>LEXVORA Platform</title>
+
+  <link rel="stylesheet" href="style.css">
 </head>
-    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 Inter,system-ui,-apple-system,Segoe UI,Arial,sans-serif}
-    button,input{font:inherit}button{cursor:pointer}.app{min-height:100vh;display:grid;grid-template-columns:250px 1fr}
-    aside{background:#0c1329;border-right:1px solid var(--line);padding:22px 16px;display:flex;flex-direction:column;gap:22px}
-    .brand{display:flex;align-items:center;gap:11px;padding:0 8px 20px;border-bottom:1px solid var(--line);font-size:23px;font-weight:800;letter-spacing:-.7px}
-    .rocket{font-size:34px}.tag{display:block;color:var(--muted);font-size:12px;font-weight:500;letter-spacing:0}
-    nav{display:grid;gap:7px}.nav{border:0;background:transparent;color:#d4dcf5;text-align:left;padding:12px 14px;border-radius:12px;display:flex;gap:13px;align-items:center}
-    .nav:hover,.nav.active{background:linear-gradient(100deg,#6b2cff,#4820ce);color:white}.nav .ico{width:22px;text-align:center;font-size:18px}
-    .pro-card{margin-top:auto;border:1px solid #5c36d9;background:linear-gradient(145deg,#162b61,#171044);border-radius:17px;padding:19px 15px;text-align:center}
-    .pro-card .big{font-size:38px}.pro-card p{color:var(--muted);margin:5px 0 13px}.btn{border:0;border-radius:11px;background:linear-gradient(100deg,#7a35ff,#4c22d6);color:white;font-weight:700;padding:11px 17px}
-    main{min-width:0}.topbar{height:76px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 28px;gap:15px}
-    .search{max-width:650px;flex:1;position:relative}.search input{width:100%;background:#111a35;border:1px solid #33416d;color:white;border-radius:30px;padding:13px 18px 13px 44px;outline:none}.search span{position:absolute;left:16px;top:9px;font-size:21px;color:var(--muted)}
-    .user{display:flex;align-items:center;gap:10px;color:#e5eaff;font-weight:600}.avatar{width:37px;height:37px;border-radius:50%;background:#344d82;display:grid;place-items:center}
-    .content{padding:22px 24px 35px;max-width:1600px;margin:auto}
-    .hero{min-height:225px;border:1px solid #38316e;border-radius:20px;padding:28px 30px;background:radial-gradient(circle at 80% 40%,#183f9b 0,#101b50 32%,#17103e 70%,#11152e 100%);display:flex;align-items:center;justify-content:space-between;overflow:hidden;gap:15px}
-    .hero h1{font-size:clamp(25px,3vw,39px);line-height:1.15;margin:0 0 10px}.hero h1 span{color:#a56aff}.hero p{color:#d4ddff;font-size:17px;margin:0 0 22px}.hero-art{font-size:100px;filter:drop-shadow(0 12px 22px #482cff);padding:0 35px}
-    .quick{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:20px 0}
-    .quick-card,.stat,.projects,.side-card{background:linear-gradient(145deg,#121d3c,#10162e);border:1px solid #26345d;border-radius:17px}
-    .quick-card{padding:17px;display:flex;align-items:center;gap:13px;text-align:left;color:white;width:100%}.quick-card:hover{border-color:#7951ff;transform:translateY(-2px)}
-    .qico{font-size:29px}.quick-card strong{display:block}.quick-card small{color:var(--muted)}
-    .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px}.stat{padding:17px;display:flex;align-items:center;gap:14px}.stat .sico{font-size:30px}.stat strong{font-size:25px;display:block;line-height:1.2}.stat small{color:var(--muted)}
-    .lower{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:16px}.projects{padding:16px}.section-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}.section-head h2{font-size:19px;margin:0}.text-btn{background:none;border:0;color:#c9c3ff}
-    .project-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.project{background:#0d1530;border:1px solid #2b3966;border-radius:13px;overflow:hidden;min-width:0}.thumb{height:105px;background:linear-gradient(135deg,#173d81,#34206c);display:grid;place-items:center;font-size:40px}.project-info{padding:12px}.project-title{display:flex;justify-content:space-between;gap:5px;align-items:center;font-weight:700}.badge{font-size:10px;padding:3px 7px;border-radius:20px;background:#063d35;color:#47e6bc;white-space:nowrap}.badge.private{background:#49370a;color:#ffd36b}.meta{color:var(--muted);font-size:11px;margin-top:9px;display:flex;justify-content:space-between}
-    .right-col{display:grid;align-content:start;gap:14px}.side-card{padding:16px}.side-card h3{font-size:16px;margin:0 0 13px}.usage-line{display:flex;justify-content:space-between;font-weight:700}.bar{height:9px;background:#263252;border-radius:20px;margin:10px 0 13px;overflow:hidden}.bar span{display:block;width:58%;height:100%;background:linear-gradient(90deg,#7335ff,#a34bff);border-radius:20px}.activity{display:grid;gap:13px}.activity-item{display:flex;gap:10px;color:#e0e7ff;font-size:13px}.activity-item small{display:block;color:var(--muted)}
-    .empty{display:none;color:var(--muted);padding:25px;text-align:center}
-    @media(max-width:1100px){.quick,.stats{grid-template-columns:repeat(2,1fr)}.lower{grid-template-columns:1fr}.right-col{grid-template-columns:repeat(2,1fr)}.project-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-    @media(max-width:700px){.app{grid-template-columns:1fr}aside{padding:12px;gap:10px;border-right:0;border-bottom:1px solid var(--line)}.brand{padding:0 5px 10px}.brand .rocket{font-size:26px}nav{display:flex;overflow-x:auto;padding-bottom:3px}.nav{white-space:nowrap;padding:9px 11px}.nav .ico{display:none}.pro-card{display:none}.topbar{height:65px;padding:0 14px}.user .username{display:none}.content{padding:14px}.hero{padding:22px;min-height:190px}.hero-art{font-size:58px;padding:0}.hero p{font-size:14px}.quick,.stats{gap:9px}.quick-card{padding:12px;gap:8px}.quick-card small{font-size:10px}.stat{padding:12px;gap:8px}.stat strong{font-size:20px}.project-grid,.right-col{grid-template-columns:1fr}.thumb{height:90px}}
-  </style>
-</head>
+
 <body>
+
 <div class="app">
+
+  <!-- Sidebar -->
   <aside>
-    <div class="brand"><span class="rocket">✦</span><div>LEXVORA<span class="tag">Build · Share · Grow</span></div></div>
+    <div class="brand">
+      <span class="rocket">✦</span>
+      <div>
+        LEXVORA Platform
+        <span class="tag">Build · Share · Grow</span>
+      </div>
+    </div>
+
     <nav>
-      <button class="nav active" data-view="Dashboard"><span class="ico">⌂</span>Dashboard</button>
-      <button class="nav" data-view="My Projects"><span class="ico">📁</span>My Projects</button>
-      <button class="nav" id="uploadNav"><span class="ico">☁️</span>Upload Project</button>
-      <button class="nav" data-view="Public Projects"><span class="ico">◎</span>Public Projects</button>
-      <button class="nav" data-view="Premium Plans"><span class="ico">👑</span>Premium Plans</button>
-      <button class="nav" data-view="Account"><span class="ico">👤</span>Account</button>
-      <button class="nav" data-view="History"><span class="ico">◷</span>History</button>
-      <button class="nav" data-view="Settings"><span class="ico">⚙️</span>Settings</button>
-      <button class="nav" data-view="Help & Support"><span class="ico">☏</span>Help & Support</button>
+      <button class="nav active" data-view="Dashboard">⌂ Dashboard</button>
+      <button class="nav" data-view="My Projects">📁 My Projects</button>
+      <button class="nav" id="uploadNav">☁️ Upload Project</button>
+      <button class="nav" data-view="Public Projects">🌐 Public Projects</button>
+      <button class="nav" data-view="Premium Plans">👑 Premium Plans</button>
+      <button class="nav" data-view="Account">👤 Account</button>
+      <button class="nav" data-view="History">◷ History</button>
+      <button class="nav" data-view="Settings">⚙️ Settings</button>
+      <button class="nav" data-view="Help & Support">☏ Help & Support</button>
     </nav>
-    <div class="pro-card"><div class="big">🚀</div><strong>Upgrade to Pro</strong><p>Get more storage and project space.</p><button class="btn" onclick="alert('Plans will be connected after backend setup.')">View Plans →</button></div>
+
+    <div class="pro-card">
+      <div class="big">🚀</div>
+      <strong>Upgrade to Pro</strong>
+      <p>Get more storage and project space.</p>
+      <button class="btn" id="plansBtn">View Plans →</button>
+    </div>
   </aside>
 
+  <!-- Main Content -->
   <main>
+
     <header class="topbar">
-      <label class="search"><span>⌕</span><input id="searchInput" type="search" placeholder="Search projects..."></label>
-      <div class="user"><span>🔔</span><span class="avatar">👨🏻</span><span class="username">My Account ▾</span></div>
+      <label class="search">
+        <span>⌕</span>
+        <input id="searchInput" type="search"
+          placeholder="Search projects...">
+      </label>
+
+      <div class="user">
+        <span>🔔</span>
+        <span class="avatar">👨🏻</span>
+        <span class="username">My Account ▾</span>
+      </div>
     </header>
 
     <div class="content">
+
+      <!-- Welcome -->
       <section class="hero">
-        <div><h1>Welcome Back! <span>👋</span></h1><p>Upload, manage and share your code projects with the world.</p><button class="btn" id="createBtn">＋ Create New Project →</button></div>
-        <div class="hero-art" aria-hidden="true">💻</div>
+        <div>
+          <h1>Welcome Back! 👋</h1>
+          <p>Upload, manage and share your code projects with the world.</p>
+          <button class="btn" id="createBtn">
+            ＋ Create New Project →
+          </button>
+        </div>
+
+        <div class="hero-art">💻</div>
       </section>
 
+      <!-- Quick Actions -->
       <section class="quick">
-        <button class="quick-card" id="uploadBtn"><span class="qico">☁️</span><span><strong>Upload ZIP File</strong><small>Choose a ZIP file</small></span></button>
-        <button class="quick-card" id="createQuick"><span class="qico">📂</span><span><strong>Create Project</strong><small>Start a new project</small></span></button>
-        <button class="quick-card" data-view="Public Projects"><span class="qico">🌐</span><span><strong>Browse Projects</strong><small>Explore public projects</small></span></button>
-        <button class="quick-card" data-view="Premium Plans"><span class="qico">👑</span><span><strong>Upgrade Plan</strong><small>Explore premium features</small></span></button>
+
+        <button class="quick-card" id="uploadBtn">
+          <span class="qico">☁️</span>
+          <span>
+            <strong>Upload ZIP File</strong>
+            <small>Choose a ZIP file</small>
+          </span>
+        </button>
+
+        <button class="quick-card" id="createQuick">
+          <span class="qico">📂</span>
+          <span>
+            <strong>Create Project</strong>
+            <small>Start a new project</small>
+          </span>
+        </button>
+
+        <button class="quick-card" data-view="Public Projects">
+          <span class="qico">🌐</span>
+          <span>
+            <strong>Browse Projects</strong>
+            <small>Explore public projects</small>
+          </span>
+        </button>
+
+        <button class="quick-card" data-view="Premium Plans">
+          <span class="qico">👑</span>
+          <span>
+            <strong>Upgrade Plan</strong>
+            <small>Explore premium features</small>
+          </span>
+        </button>
+
       </section>
 
+      <!-- Statistics -->
       <section class="stats">
-        <div class="stat"><span class="sico">📁</span><div><strong id="projectCount">3</strong><small>Total Projects</small></div></div>
-        <div class="stat"><span class="sico">👥</span><div><strong>1</strong><small>Your Account</small></div></div>
-        <div class="stat"><span class="sico">☁️</span><div><strong>0 MB</strong><small>Storage Used (demo)</small></div></div>
-        <div class="stat"><span class="sico">⬇️</span><div><strong>0</strong><small>Downloads (demo)</small></div></div>
+
+        <div class="stat">
+          <span class="sico">📁</span>
+          <div>
+            <strong id="projectCount">3</strong>
+            <small>Total Projects</small>
+          </div>
+        </div>
+
+        <div class="stat">
+          <span class="sico">👥</span>
+          <div>
+            <strong>1</strong>
+            <small>Demo Account</small>
+          </div>
+        </div>
+
+        <div class="stat">
+          <span class="sico">☁️</span>
+          <div>
+            <strong>0 MB</strong>
+            <small>Storage Used</small>
+          </div>
+        </div>
+
+        <div class="stat">
+          <span class="sico">⬇️</span>
+          <div>
+            <strong>0</strong>
+            <small>Downloads</small>
+          </div>
+        </div>
+
       </section>
 
+      <!-- Projects -->
       <section class="lower">
+
         <div class="projects">
-          <div class="section-head"><h2>📁 My Projects</h2><button class="text-btn" id="viewAll">View All →</button></div>
-          <div class="project-grid" id="projectGrid">
-            <article class="project" data-name="Portfolio Website"><div class="thumb">🌐</div><div class="project-info"><div class="project-title">Portfolio Website <span class="badge">Public</span></div><div class="meta"><span>Sample project</span><span>⋮</span></div></div></article>
-            <article class="project" data-name="Calculator App"><div class="thumb">🧮</div><div class="project-info"><div class="project-title">Calculator App <span class="badge private">Private</span></div><div class="meta"><span>Sample project</span><span>⋮</span></div></div></article>
-            <article class="project" data-name="Nature Gallery"><div class="thumb">🏞️</div><div class="project-info"><div class="project-title">Nature Gallery <span class="badge">Public</span></div><div class="meta"><span>Sample project</span><span>⋮</span></div></div></article>
+
+          <div class="section-head">
+            <h2>📁 My Projects</h2>
+            <button class="text-btn" id="viewAll">
+              View All →
+            </button>
           </div>
-          <div class="empty" id="emptyState">No matching projects found.</div>
+
+          <div class="project-grid" id="projectGrid">
+
+            <article class="project" data-name="portfolio website">
+              <div class="thumb">🌐</div>
+              <div class="project-info">
+                <div class="project-title">
+                  Portfolio Website
+                  <span class="badge">Public</span>
+                </div>
+                <div class="meta">
+                  <span>Sample project</span>
+                  <span>⋮</span>
+                </div>
+              </div>
+            </article>
+
+            <article class="project" data-name="calculator app">
+              <div class="thumb">🧮</div>
+              <div class="project-info">
+                <div class="project-title">
+                  Calculator App
+                  <span class="badge private">Private</span>
+                </div>
+                <div class="meta">
+                  <span>Sample project</span>
+                  <span>⋮</span>
+                </div>
+              </div>
+            </article>
+
+            <article class="project" data-name="nature gallery">
+              <div class="thumb">🏞️</div>
+              <div class="project-info">
+                <div class="project-title">
+                  Nature Gallery
+                  <span class="badge">Public</span>
+                </div>
+                <div class="meta">
+                  <span>Sample project</span>
+                  <span>⋮</span>
+                </div>
+              </div>
+            </article>
+
+          </div>
+
+          <div class="empty" id="emptyState">
+            No matching projects found.
+          </div>
+
         </div>
+
+        <!-- Right Sidebar -->
         <div class="right-col">
-          <div class="side-card"><h3>☁️ Storage Usage</h3><div class="usage-line"><span>0 MB / 100 MB</span><span>0%</span></div><div class="bar"><span style="width:0"></span></div><small style="color:var(--muted)">Free plan · Demo display</small></div>
-          <div class="side-card"><h3>⚡ Recent Activity</h3><div class="activity"><div class="activity-item">🟣 <div>Dashboard opened<small>Just now</small></div></div><div class="activity-item">🟢 <div>Sample projects displayed<small>Demo content</small></div></div></div></div>
+
+          <div class="side-card">
+            <h3>☁️ Storage Usage</h3>
+
+            <div class="usage-line">
+              <span>0 MB / 100 MB</span>
+              <span>0%</span>
+            </div>
+
+            <div class="bar">
+              <span style="width:0"></span>
+            </div>
+
+            <small>Free plan · Demo display</small>
+          </div>
+
+          <div class="side-card">
+            <h3>⚡ Recent Activity</h3>
+
+            <div class="activity">
+              <div class="activity-item">
+                🟣
+                <div>
+                  Dashboard opened
+                  <small>Just now</small>
+                </div>
+              </div>
+
+              <div class="activity-item">
+                🟢
+                <div>
+                  Sample projects displayed
+                  <small>Demo content</small>
+                </div>
+              </div>
+            </div>
+          </div>
+
         </div>
       </section>
+
     </div>
   </main>
 </div>
 
-<input type="file" id="zipInput" accept=".zip,application/zip" hidden>
+<!-- ZIP Upload Input -->
+<input type="file" id="zipInput"
+  accept=".zip,application/zip" hidden>
 
 <script>
-  const zipInput = document.getElementById('zipInput');
-  const projectGrid = document.getElementById('projectGrid');
-  function uploadZip(){ zipInput.click(); }
-  document.getElementById('uploadBtn').addEventListener('click', uploadZip);
-  document.getElementById('uploadNav').addEventListener('click', uploadZip);
 
-  function createProject(){
-    const name = prompt('Enter your project name:');
-    if(!name || !name.trim()) return;
-    addProject(name.trim(), 'Private');
-  }
-  function addProject(name, visibility){
-    const card = document.createElement('article');
-    card.className = 'project';
-    card.dataset.name = name.toLowerCase();
-    card.innerHTML = `<div class="thumb">📦</div><div class="project-info"><div class="project-title"></div><div class="meta"><span>New demo project</span><span>⋮</span></div></div>`;
-    const title = document.createElement('span'); title.textContent = name;
-    const badge = document.createElement('span'); badge.className = 'badge' + (visibility === 'Private' ? ' private' : ''); badge.textContent = visibility;
-    card.querySelector('.project-title').append(title, badge);
-    projectGrid.prepend(card);
-    document.getElementById('projectCount').textContent = projectGrid.children.length;
-    filterProjects();
-  }
-  document.getElementById('createBtn').addEventListener('click', createProject);
-  document.getElementById('createQuick').addEventListener('click', createProject);
+const zipInput = document.getElementById("zipInput");
+const projectGrid = document.getElementById("projectGrid");
 
-  zipInput.addEventListener('change', () => {
-    const file = zipInput.files[0];
-    if(!file) return;
-    if(!file.name.toLowerCase().endsWith('.zip')){ alert('Please select a ZIP file.'); zipInput.value=''; return; }
-    addProject(file.name.replace(/\.zip$/i,''), 'Private');
-    alert('Demo only: the ZIP file is selected, but it is not uploaded to a server yet. Login, storage and secure upload will be added with the backend.');
-    zipInput.value='';
+function uploadZip() {
+  zipInput.click();
+}
+
+document.getElementById("uploadBtn")
+  .addEventListener("click", uploadZip);
+
+document.getElementById("uploadNav")
+  .addEventListener("click", uploadZip);
+
+function createProject() {
+  const name = prompt("Enter your project name:");
+
+  if (!name || !name.trim()) return;
+
+  addProject(name.trim(), "Private");
+}
+
+function addProject(name, visibility) {
+
+  const card = document.createElement("article");
+  card.className = "project";
+  card.dataset.name = name.toLowerCase();
+
+  const thumb = document.createElement("div");
+  thumb.className = "thumb";
+  thumb.textContent = "📦";
+
+  const info = document.createElement("div");
+  info.className = "project-info";
+
+  const titleRow = document.createElement("div");
+  titleRow.className = "project-title";
+
+  const title = document.createElement("span");
+  title.textContent = name;
+
+  const badge = document.createElement("span");
+  badge.className =
+    "badge" + (visibility === "Private" ? " private" : "");
+  badge.textContent = visibility;
+
+  titleRow.append(title, badge);
+
+  const meta = document.createElement("div");
+  meta.className = "meta";
+  meta.innerHTML =
+    "<span>New demo project</span><span>⋮</span>";
+
+  info.append(titleRow, meta);
+  card.append(thumb, info);
+
+  projectGrid.prepend(card);
+
+  document.getElementById("projectCount").textContent =
+    projectGrid.children.length;
+
+  filterProjects();
+}
+
+document.getElementById("createBtn")
+  .addEventListener("click", createProject);
+
+document.getElementById("createQuick")
+  .addEventListener("click", createProject);
+
+zipInput.addEventListener("change", () => {
+
+  const file = zipInput.files[0];
+
+  if (!file) return;
+
+  if (!file.name.toLowerCase().endsWith(".zip")) {
+    alert("Please select a ZIP file.");
+    zipInput.value = "";
+    return;
+  }
+
+  const name = file.name.replace(/\.zip$/i, "");
+
+  addProject(name, "Private");
+
+  alert(
+    "Demo only: ZIP selected, but server upload is not connected yet."
+  );
+
+  zipInput.value = "";
+});
+
+function filterProjects() {
+
+  const query =
+    document.getElementById("searchInput").value.toLowerCase();
+
+  let visible = 0;
+
+  [...projectGrid.children].forEach(card => {
+
+    const match =
+      (card.dataset.name || "").includes(query);
+
+    card.style.display = match ? "" : "none";
+
+    if (match) visible++;
   });
 
-  function filterProjects(){
-    const query = document.getElementById('searchInput').value.toLowerCase();
-    let visible = 0;
-    [...projectGrid.children].forEach(card => {
-      const match = (card.dataset.name || '').toLowerCase().includes(query);
-      card.style.display = match ? '' : 'none';
-      if(match) visible++;
-    });
-    document.getElementById('emptyState').style.display = visible ? 'none' : 'block';
-  }
-  document.getElementById('searchInput').addEventListener('input', filterProjects);
-  document.getElementById('viewAll').addEventListener('click', () => { document.getElementById('searchInput').value=''; filterProjects(); });
+  document.getElementById("emptyState").style.display =
+    visible ? "none" : "block";
+}
 
-  document.querySelectorAll('[data-view]').forEach(button => button.addEventListener('click', () => {
-    document.querySelectorAll('.nav').forEach(n => n.classList.remove('active'));
-    if(button.classList.contains('nav')) button.classList.add('active');
-    const view = button.dataset.view;
-    if(view && view !== 'Dashboard' && view !== 'My Projects') alert(view + ' page will be connected in the next development step.');
-    if(view === 'My Projects') document.querySelector('.projects').scrollIntoView({behavior:'smooth'});
-    if(view === 'Dashboard') window.scrollTo({top:0,behavior:'smooth'});
-  }));
+document.getElementById("searchInput")
+  .addEventListener("input", filterProjects);
+
+document.getElementById("viewAll")
+  .addEventListener("click", () => {
+
+    document.getElementById("searchInput").value = "";
+    filterProjects();
+
+  });
+
+document.querySelectorAll("[data-view]")
+  .forEach(button => {
+
+    button.addEventListener("click", () => {
+
+      document.querySelectorAll(".nav")
+        .forEach(nav => nav.classList.remove("active"));
+
+      if (button.classList.contains("nav")) {
+        button.classList.add("active");
+      }
+
+      const view = button.dataset.view;
+
+      if (view === "My Projects") {
+        document.querySelector(".projects")
+          .scrollIntoView({ behavior: "smooth" });
+      }
+      else if (view === "Dashboard") {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+      else if (view) {
+        alert(view + " page will be connected in a future development step.");
+      }
+
+    });
+
+  });
+
+document.getElementById("plansBtn")
+  .addEventListener("click", () => {
+
+    alert("Plans and payments will be connected after backend setup.");
+
+  });
+
 </script>
+
 </body>
-</html>
+  </html>
