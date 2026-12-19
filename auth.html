@@ -5,115 +5,398 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Login & Signup | LEXVORA Platform</title>
   <link rel="stylesheet" href="auth.css">
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
 
-  <div class="auth-container">
+<div class="auth-container">
 
-    <a href="index.html" class="brand">
-      <span class="brand-icon">L</span>
-      <span>LEXVORA <small>Platform</small></span>
-    </a>
+  <a href="index.html" class="brand">
+    <span class="brand-icon">L</span>
+    <span>LEXVORA <small>Platform</small></span>
+  </a>
 
-    <div class="auth-card">
+  <div class="auth-card">
 
-      <div class="welcome">
-        <h1 id="formTitle">Welcome Back!</h1>
-        <p id="formSubtitle">Login to access your projects.</p>
-      </div>
-
-      <div class="tabs">
-        <button class="tab active" id="loginTab" onclick="showLogin()">Login</button>
-        <button class="tab" id="signupTab" onclick="showSignup()">Create Account</button>
-      </div>
-
-      <!-- LOGIN FORM -->
-      <form id="loginForm" onsubmit="demoSubmit(event, 'Login')">
-
-        <label>Email Address</label>
-        <input type="email" placeholder="Enter your email" required>
-
-        <label>Password</label>
-        <input type="password" placeholder="Enter your password" required>
-
-        <div class="forgot">
-          <a href="#" onclick="forgotPassword(event)">Forgot Password?</a>
-        </div>
-
-        <button type="submit" class="submit-btn">Login to Account →</button>
-
-      </form>
-
-      <!-- SIGNUP FORM -->
-      <form id="signupForm" class="hidden" onsubmit="demoSubmit(event, 'Signup')">
-
-        <label>Full Name</label>
-        <input type="text" placeholder="Enter your full name" required>
-
-        <label>Email Address</label>
-        <input type="email" placeholder="Enter your email" required>
-
-        <label>Password</label>
-        <input type="password" minlength="8" placeholder="Minimum 8 characters" required>
-
-        <label>Confirm Password</label>
-        <input type="password" minlength="8" placeholder="Confirm your password" required>
-
-        <button type="submit" class="submit-btn">Create Free Account →</button>
-
-      </form>
-
-      <div class="security">
-        🔒 Your account security matters to us.
-      </div>
-
+    <div class="welcome">
+      <h1 id="formTitle">Welcome Back!</h1>
+      <p id="formSubtitle">Login to access your projects.</p>
     </div>
 
-    <p class="footer">
-      © 2026 LEXVORA Platform. All rights reserved.
-    </p>
+    <div class="tabs">
+      <button type="button" class="tab active" id="loginTab" onclick="showLogin()">Login</button>
+      <button type="button" class="tab" id="signupTab" onclick="showSignup()">Create Account</button>
+    </div>
+
+    <div id="message" role="status" aria-live="polite"></div>
+
+    <!-- LOGIN -->
+    <form id="loginForm">
+
+      <label>Email Address</label>
+      <input type="email" id="loginEmail" placeholder="Enter your email" autocomplete="email" required>
+
+      <label>Password</label>
+      <input type="password" id="loginPassword" placeholder="Enter your password" autocomplete="current-password" required>
+
+      <div class="forgot">
+        <a href="#" onclick="forgotPassword(event)">Forgot Password?</a>
+      </div>
+
+      <button type="submit" class="submit-btn" id="loginBtn">
+        Login to Account →
+      </button>
+
+    </form>
+
+    <!-- SIGNUP -->
+    <form id="signupForm" class="hidden">
+
+      <label>Full Name</label>
+      <input type="text" id="fullName" placeholder="Enter your full name" autocomplete="name" required>
+
+      <label>Email Address</label>
+      <input type="email" id="signupEmail" placeholder="Enter your email" autocomplete="email" required>
+
+      <label>Password</label>
+      <input type="password" id="signupPassword" minlength="8" placeholder="Minimum 8 characters" autocomplete="new-password" required>
+
+      <label>Confirm Password</label>
+      <input type="password" id="confirmPassword" minlength="8" placeholder="Confirm your password" autocomplete="new-password" required>
+
+      <button type="submit" class="submit-btn" id="signupBtn">
+        Create Free Account →
+      </button>
+
+    </form>
+
+    <div class="security">
+      🔒 Your account security matters to us.
+    </div>
 
   </div>
 
+  <p class="footer">
+    © 2026 LEXVORA Platform. All rights reserved.
+  </p>
+
+</div>
+
 <script>
+
+// =====================================
+// SUPABASE CONFIGURATION
+// =====================================
+
+const SUPABASE_URL = "YAHAN_APNA_PROJECT_URL_DALO";
+
+const SUPABASE_KEY = "YAHAN_APNI_PUBLISHABLE_KEY_DALO";
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+
+// =====================================
+// ELEMENTS
+// =====================================
+
 const loginForm = document.getElementById("loginForm");
 const signupForm = document.getElementById("signupForm");
+
 const loginTab = document.getElementById("loginTab");
 const signupTab = document.getElementById("signupTab");
 
+const messageBox = document.getElementById("message");
+
+
+// =====================================
+// MESSAGE
+// =====================================
+
+function showMessage(message, success = false) {
+
+  messageBox.textContent = message;
+
+  messageBox.style.display = "block";
+
+  messageBox.style.padding = "12px";
+
+  messageBox.style.marginBottom = "15px";
+
+  messageBox.style.borderRadius = "8px";
+
+  messageBox.style.background = success
+    ? "#d1fae5"
+    : "#fee2e2";
+
+  messageBox.style.color = success
+    ? "#065f46"
+    : "#991b1b";
+
+}
+
+function clearMessage() {
+  messageBox.textContent = "";
+  messageBox.style.display = "none";
+}
+
+
+// =====================================
+// LOGIN TAB
+// =====================================
+
 function showLogin() {
+
+  clearMessage();
+
   loginForm.classList.remove("hidden");
   signupForm.classList.add("hidden");
 
   loginTab.classList.add("active");
   signupTab.classList.remove("active");
 
-  document.getElementById("formTitle").textContent = "Welcome Back!";
+  document.getElementById("formTitle").textContent =
+    "Welcome Back!";
+
   document.getElementById("formSubtitle").textContent =
     "Login to access your projects.";
+
 }
 
+
+// =====================================
+// SIGNUP TAB
+// =====================================
+
 function showSignup() {
+
+  clearMessage();
+
   signupForm.classList.remove("hidden");
   loginForm.classList.add("hidden");
 
   signupTab.classList.add("active");
   loginTab.classList.remove("active");
 
-  document.getElementById("formTitle").textContent = "Create Account";
+  document.getElementById("formTitle").textContent =
+    "Create Account";
+
   document.getElementById("formSubtitle").textContent =
     "Start building with LEXVORA Platform.";
+
 }
 
-function forgotPassword(event) {
+
+// =====================================
+// SIGNUP
+// =====================================
+
+signupForm.addEventListener("submit", async function(event) {
+
   event.preventDefault();
-  alert("Password reset will be available after backend integration.");
+
+  clearMessage();
+
+  const name = document.getElementById("fullName").value.trim();
+
+  const email = document.getElementById("signupEmail").value.trim();
+
+  const password = document.getElementById("signupPassword").value;
+
+  const confirmPassword = document.getElementById("confirmPassword").value;
+
+  if (password.length < 8) {
+    showMessage("Password must contain at least 8 characters.");
+    return;
+  }
+
+  if (password !== confirmPassword) {
+    showMessage("Passwords do not match.");
+    return;
+  }
+
+  const button = document.getElementById("signupBtn");
+
+  button.disabled = true;
+  button.textContent = "Creating Account...";
+
+  try {
+
+    const { data, error } = await supabaseClient.auth.signUp({
+
+      email: email,
+
+      password: password,
+
+      options: {
+        data: {
+          full_name: name
+        },
+
+        emailRedirectTo: window.location.origin + window.location.pathname
+      }
+
+    });
+
+    if (error) throw error;
+
+    if (data.session) {
+
+      showMessage(
+        "Account created successfully! You can now login.",
+        true
+      );
+
+    } else {
+
+      showMessage(
+        "Registration successful! Please check your email and verify your account before logging in.",
+        true
+      );
+
+    }
+
+    signupForm.reset();
+
+  } catch(error) {
+
+    showMessage(error.message);
+
+  } finally {
+
+    button.disabled = false;
+    button.textContent = "Create Free Account →";
+
+  }
+
+});
+
+
+// =====================================
+// LOGIN
+// =====================================
+
+loginForm.addEventListener("submit", async function(event) {
+
+  event.preventDefault();
+
+  clearMessage();
+
+  const email = document.getElementById("loginEmail").value.trim();
+
+  const password = document.getElementById("loginPassword").value;
+
+  const button = document.getElementById("loginBtn");
+
+  button.disabled = true;
+  button.textContent = "Logging in...";
+
+  try {
+
+    const { data, error } =
+      await supabaseClient.auth.signInWithPassword({
+
+        email: email,
+
+        password: password
+
+      });
+
+    if (error) throw error;
+
+    if (!data.user.email_confirmed_at) {
+
+      await supabaseClient.auth.signOut();
+
+      showMessage("Please verify your email before continuing.");
+
+      return;
+
+    }
+
+    showMessage("Login successful! Opening dashboard...", true);
+
+    setTimeout(function() {
+
+      window.location.href = "index.html";
+
+    }, 1000);
+
+  } catch(error) {
+
+    showMessage(error.message);
+
+  } finally {
+
+    button.disabled = false;
+    button.textContent = "Login to Account →";
+
+  }
+
+});
+
+
+// =====================================
+// FORGOT PASSWORD
+// =====================================
+
+async function forgotPassword(event) {
+
+  event.preventDefault();
+
+  clearMessage();
+
+  const email = document.getElementById("loginEmail").value.trim();
+
+  if (!email) {
+
+    showMessage("Please enter your email address first.");
+
+    return;
+
+  }
+
+  try {
+
+    const { error } =
+      await supabaseClient.auth.resetPasswordForEmail(email, {
+
+        redirectTo: window.location.origin + window.location.pathname
+
+      });
+
+    if (error) throw error;
+
+    showMessage(
+      "Password reset link has been sent to your email.",
+      true
+    );
+
+  } catch(error) {
+
+    showMessage(error.message);
+
+  }
+
 }
 
-function demoSubmit(event, type) {
-  event.preventDefault();
-  alert(type + " interface is ready. Real account authentication will be connected with the backend.");
+
+// =====================================
+// CHECK SUPABASE CONFIGURATION
+// =====================================
+
+if (
+  SUPABASE_URL === "https://uizgwuolxshpqjcupxcx.supabase.co" ||
+  SUPABASE_KEY === "sb_publishable_7b3ZgZVgL33jdsCJKwYjKg_hheM1TBF"
+) {
+
+  showMessage("Please add your Supabase Project URL and Publishable Key.");
+
 }
+
 </script>
 
 </body>
