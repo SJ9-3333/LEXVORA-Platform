@@ -123,7 +123,7 @@
 
 // Replace these two values with your own credentials.
 
-const SUPABASE_URL = "https://uizgwuolxshpqjcupxcx.supabase.co/restv1/";
+const SUPABASE_URL = "https://uizgwuolxshpqjcupxcx.supabase.co";
 
 const SUPABASE_KEY = "sb_publishable_7b3ZgZVgL33jdsCJKwYjKg_hheM1TBF";
 
@@ -179,10 +179,11 @@ function clearMessage() {
 
 function initializeSupabase() {
 
-  if (
-   SUPABASE_URL === "https://uizgwuolxshpqjcupxcx.supabase.co/rest/v1/" ||
-   SUPABASE_KEY === "sb_publishable_7b3ZgZVgL33jdsCJKwYjKg_hheM1TBF"
+ if (
+  SUPABASE_URL === "YAHAN_APNA_PROJECT_URL_DALO" ||
+  SUPABASE_KEY === "YAHAN_APNI_PUBLISHABLE_KEY_DALO"
 ) {
+   
     showMessage(
       "Supabase is not configured. Please add your Project URL and Publishable Key."
     );
