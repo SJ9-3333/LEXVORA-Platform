@@ -112,4 +112,341 @@
           <span class="qico">👑</span>
           <span>
             <strong>Upgrade Plan</strong>
-            <small
+            <small>Explore premium features</small>
+          </span>
+        </button>
+
+      </section>
+
+      <!-- Statistics -->
+      <section class="stats">
+
+        <div class="stat">
+          <span class="sico">📁</span>
+          <div>
+            <strong id="projectCount">3</strong>
+            <small>Total Projects</small>
+          </div>
+        </div>
+
+        <div class="stat">
+          <span class="sico">👥</span>
+          <div>
+            <strong>1</strong>
+            <small>Demo Account</small>
+          </div>
+        </div>
+
+        <div class="stat">
+          <span class="sico">☁️</span>
+          <div>
+            <strong>0 MB</strong>
+            <small>Storage Used</small>
+          </div>
+        </div>
+
+        <div class="stat">
+          <span class="sico">⬇️</span>
+          <div>
+            <strong>0</strong>
+            <small>Downloads</small>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- Projects -->
+      <section class="lower">
+
+        <div class="projects">
+
+          <div class="section-head">
+            <h2>📁 My Projects</h2>
+            <button class="text-btn" id="viewAll">
+              View All →
+            </button>
+          </div>
+
+          <div class="project-grid" id="projectGrid">
+
+            <article class="project" data-name="portfolio website">
+              <div class="thumb">🌐</div>
+              <div class="project-info">
+                <div class="project-title">
+                  Portfolio Website
+                  <span class="badge">Public</span>
+                </div>
+                <div class="meta">
+                  <span>Sample project</span>
+                  <span>⋮</span>
+                </div>
+              </div>
+            </article>
+
+            <article class="project" data-name="calculator app">
+              <div class="thumb">🧮</div>
+              <div class="project-info">
+                <div class="project-title">
+                  Calculator App
+                  <span class="badge private">Private</span>
+                </div>
+                <div class="meta">
+                  <span>Sample project</span>
+                  <span>⋮</span>
+                </div>
+              </div>
+            </article>
+
+            <article class="project" data-name="nature gallery">
+              <div class="thumb">🏞️</div>
+              <div class="project-info">
+                <div class="project-title">
+                  Nature Gallery
+                  <span class="badge">Public</span>
+                </div>
+                <div class="meta">
+                  <span>Sample project</span>
+                  <span>⋮</span>
+                </div>
+              </div>
+            </article>
+
+          </div>
+
+          <div class="empty" id="emptyState">
+            No matching projects found.
+          </div>
+
+        </div>
+
+        <!-- Right Sidebar -->
+        <div class="right-col">
+
+          <div class="side-card">
+            <h3>☁️ Storage Usage</h3>
+
+            <div class="usage-line">
+              <span>0 MB / 100 MB</span>
+              <span>0%</span>
+            </div>
+
+            <div class="bar">
+              <span style="width:0"></span>
+            </div>
+
+            <small>Free plan · Demo display</small>
+          </div>
+
+          <div class="side-card">
+            <h3>⚡ Recent Activity</h3>
+
+            <div class="activity">
+
+              <div class="activity-item">
+                🟣
+                <div>
+                  Dashboard opened
+                  <small>Just now</small>
+                </div>
+              </div>
+
+              <div class="activity-item">
+                🟢
+                <div>
+                  Sample projects displayed
+                  <small>Demo content</small>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+        </div>
+
+      </section>
+
+    </div>
+  </main>
+</div>
+
+<!-- ZIP Upload Input -->
+<input type="file" id="zipInput"
+  accept=".zip,application/zip" hidden>
+
+<script>
+
+const zipInput = document.getElementById("zipInput");
+const projectGrid = document.getElementById("projectGrid");
+
+function uploadZip() {
+  zipInput.click();
+}
+
+document.getElementById("uploadBtn")
+  .addEventListener("click", uploadZip);
+
+document.getElementById("uploadNav")
+  .addEventListener("click", uploadZip);
+
+
+function createProject() {
+
+  const name = prompt("Enter your project name:");
+
+  if (!name || !name.trim()) return;
+
+  addProject(name.trim(), "Private");
+}
+
+
+function addProject(name, visibility) {
+
+  const card = document.createElement("article");
+  card.className = "project";
+  card.dataset.name = name.toLowerCase();
+
+  const thumb = document.createElement("div");
+  thumb.className = "thumb";
+  thumb.textContent = "📦";
+
+  const info = document.createElement("div");
+  info.className = "project-info";
+
+  const titleRow = document.createElement("div");
+  titleRow.className = "project-title";
+
+  const title = document.createElement("span");
+  title.textContent = name;
+
+  const badge = document.createElement("span");
+  badge.className =
+    "badge" + (visibility === "Private" ? " private" : "");
+  badge.textContent = visibility;
+
+  titleRow.append(title, badge);
+
+  const meta = document.createElement("div");
+  meta.className = "meta";
+  meta.innerHTML =
+    "<span>New demo project</span><span>⋮</span>";
+
+  info.append(titleRow, meta);
+  card.append(thumb, info);
+
+  projectGrid.prepend(card);
+
+  document.getElementById("projectCount").textContent =
+    projectGrid.children.length;
+
+  filterProjects();
+}
+
+
+document.getElementById("createBtn")
+  .addEventListener("click", createProject);
+
+document.getElementById("createQuick")
+  .addEventListener("click", createProject);
+
+
+zipInput.addEventListener("change", () => {
+
+  const file = zipInput.files[0];
+
+  if (!file) return;
+
+  if (!file.name.toLowerCase().endsWith(".zip")) {
+    alert("Please select a ZIP file.");
+    zipInput.value = "";
+    return;
+  }
+
+  const name = file.name.replace(/\.zip$/i, "");
+
+  addProject(name, "Private");
+
+  alert(
+    "Demo only: ZIP selected, but server upload is not connected yet."
+  );
+
+  zipInput.value = "";
+
+});
+
+
+function filterProjects() {
+
+  const query =
+    document.getElementById("searchInput").value.toLowerCase();
+
+  let visible = 0;
+
+  [...projectGrid.children].forEach(card => {
+
+    const match =
+      (card.dataset.name || "").includes(query);
+
+    card.style.display = match ? "" : "none";
+
+    if (match) visible++;
+  });
+
+  document.getElementById("emptyState").style.display =
+    visible ? "none" : "block";
+}
+
+
+document.getElementById("searchInput")
+  .addEventListener("input", filterProjects);
+
+
+document.getElementById("viewAll")
+  .addEventListener("click", () => {
+
+    document.getElementById("searchInput").value = "";
+    filterProjects();
+
+  });
+
+
+document.querySelectorAll("[data-view]")
+  .forEach(button => {
+
+    button.addEventListener("click", () => {
+
+      document.querySelectorAll(".nav")
+        .forEach(nav => nav.classList.remove("active"));
+
+      if (button.classList.contains("nav")) {
+        button.classList.add("active");
+      }
+
+      const view = button.dataset.view;
+
+      if (view === "My Projects") {
+        document.querySelector(".projects")
+          .scrollIntoView({ behavior: "smooth" });
+      }
+      else if (view === "Dashboard") {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+      else if (view) {
+        alert(view + " page will be connected in a future development step.");
+      }
+
+    });
+
+  });
+
+
+document.getElementById("plansBtn")
+  .addEventListener("click", () => {
+
+    alert("Plans and payments will be connected after backend setup.");
+
+  });
+
+</script>
+
+</body>
+</html>
