@@ -1,16 +1,17 @@
-// LEXVORA PLATFORM - SUPABASE CONNECTION
+// ==================================
+// LEXVORA PLATFORM
+// SUPABASE DATABASE + STORAGE
+// ==================================
 
 const db = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
+  window.SUPABASE_URL,
+  window.SUPABASE_KEY
 );
 
 const zipInput = document.getElementById("zipInput");
 const projectGrid = document.getElementById("projectGrid");
 
-let currentUser = null;
-
-// Check Login
+// Check logged-in user
 async function checkUser() {
   const { data, error } = await db.auth.getUser();
 
@@ -20,11 +21,10 @@ async function checkUser() {
     return null;
   }
 
-  currentUser = data.user;
-  return currentUser;
+  return data.user;
 }
 
-// Create Project
+// Create project
 async function createProject() {
   const user = await checkUser();
   if (!user) return;
@@ -57,7 +57,7 @@ async function uploadZip() {
   zipInput.click();
 }
 
-// Handle ZIP Selection
+// ZIP file selection
 zipInput.addEventListener("change", async () => {
   const user = await checkUser();
   if (!user) return;
@@ -107,7 +107,7 @@ zipInput.addEventListener("change", async () => {
   loadProjects();
 });
 
-// Load Projects
+// Load projects
 async function loadProjects() {
   const user = await checkUser();
   if (!user) return;
@@ -128,6 +128,7 @@ async function loadProjects() {
   data.forEach(project => {
     const card = document.createElement("article");
     card.className = "project";
+    card.dataset.name = project.title.toLowerCase();
 
     const thumb = document.createElement("div");
     thumb.className = "thumb";
@@ -153,11 +154,7 @@ async function loadProjects() {
       const download = document.createElement("button");
       download.className = "btn";
       download.textContent = "Download ZIP";
-
-      download.addEventListener("click", () => {
-        downloadProject(project);
-      });
-
+      download.addEventListener("click", () => downloadProject(project));
       info.append(download);
     }
 
@@ -170,7 +167,7 @@ async function loadProjects() {
     data.length ? "none" : "block";
 }
 
-// Download Project
+// Download ZIP
 async function downloadProject(project) {
   const { data, error } = await db.storage
     .from("project-files")
@@ -186,12 +183,12 @@ async function downloadProject(project) {
 
   link.href = url;
   link.download = project.file_name;
-
   link.click();
+
   URL.revokeObjectURL(url);
 }
 
-// Button Connections
+// Connect buttons
 document.getElementById("createBtn")
   .addEventListener("click", createProject);
 
@@ -204,7 +201,18 @@ document.getElementById("uploadBtn")
 document.getElementById("uploadNav")
   .addEventListener("click", uploadZip);
 
-// Load after login
-checkUser().then(user => {
-  if (user) loadProjects();
-});
+// Search projects
+document.getElementById("searchInput")
+  .addEventListener("input", () => {
+    const query = document.getElementById("searchInput").value.toLowerCase();
+
+    document.querySelectorAll("#projectGrid .project").forEach(card => {
+      card.style.display = card.dataset.name.includes(query) ? "" : "none";
+    });
+  });
+
+// Start
+(async function init() {
+  const user = await checkUser();
+  if (user) await loadProjects();
+})();
