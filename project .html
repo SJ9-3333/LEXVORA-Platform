@@ -1,0 +1,54 @@
+<!DOCTYPE html><html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Project Dashboard - LEXVORA Platform</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .project-page {
+      max-width: 1100px;
+      margin: 40px auto;
+      padding: 20px;
+    }
+    .project-box {
+      background: white;
+      padding: 25px;
+      border-radius: 15px;
+      box-shadow: 0 3px 15px #00000012;
+      margin-bottom: 20px;
+    }
+    .project-box button {
+      padding: 12px 18px;
+      margin: 6px;
+      border: 0;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .primary { background: #2563eb; color: white; }
+    .file-list { margin-top: 20px; }
+    .file-item { padding: 12px; border-bottom: 1px solid #eee; }
+  </style>
+</head>
+<body><div class="project-page"><a href="index.html">← Back to Dashboard</a>
+
+  <h1 id="projectTitle">Project Dashboard</h1>
+  <p id="projectDescription">Manage your project files and settings.</p>  <div class="project-box">
+    <h2>Project Details</h2>
+    <p id="projectOwner">Loading account...</p>
+    <p id="projectDate"></p>
+    <button class="primary" id="renameBtn">✏️ Rename Project</button>
+    <button id="deleteBtn">🗑️ Delete Project</button>
+  </div>  <div class="project-box">
+    <h2>Project Files</h2>
+    <button class="primary" id="uploadBtn">📤 Upload ZIP</button>
+    <input type="file" id="zipInput" accept=".zip" hidden>
+    <div id="fileList" class="file-list">Loading files...</div>
+  </div>  <div class="project-box">
+    <h2>Live Preview</h2>
+    <p>Live preview will be available after project deployment is connected.</p>
+    <button id="previewBtn">🌐 Open Live Preview</button>
+  </div></div><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
+window.SUPABASE_URL = "https://uizgwuolxshpqjcupxcx.supabase.co";
+window.SUPABASE_KEY = "sb_publishable_7b3ZgZVgL33jdsCJKwYjKg_hheM1TBF";
+</script><script src="project.js"></script></body>
+</html>
