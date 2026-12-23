@@ -137,6 +137,13 @@ async function loadProjects(user) {
     const card = document.createElement("article");
     card.className = "project";
     card.dataset.name = project.title.toLowerCase();
+    card.style.cursor = "pointer";
+
+    // Open Project Dashboard
+    card.addEventListener("click", () => {
+      window.location.href =
+        "project.html?id=" + encodeURIComponent(project.id);
+    });
 
     const thumb = document.createElement("div");
     thumb.className = "thumb";
@@ -169,7 +176,12 @@ async function loadProjects(user) {
     if (project.file_path) {
       const download = document.createElement("button");
       download.textContent = "Download";
-      download.addEventListener("click", () => downloadProject(project));
+
+      download.addEventListener("click", (event) => {
+        event.stopPropagation();
+        downloadProject(project);
+      });
+
       meta.appendChild(download);
     }
 
@@ -186,71 +198,3 @@ async function loadProjects(user) {
   filterProjects();
 }
 
-// DOWNLOAD PROJECT
-async function downloadProject(project) {
-  const { data, error } = await db.storage
-    .from("project-files")
-    .download(project.file_path);
-
-  if (error) {
-    alert("Download failed: " + error.message);
-    return;
-  }
-
-  const url = URL.createObjectURL(data);
-  const link = document.createElement("a");
-
-  link.href = url;
-  link.download = project.file_name || "project.zip";
-  link.click();
-
-  URL.revokeObjectURL(url);
-}
-
-// SEARCH
-function filterProjects() {
-  const query = document.getElementById("searchInput").value.toLowerCase();
-  let visible = 0;
-
-  [...projectGrid.children].forEach(card => {
-    const match = (card.dataset.name || "").includes(query);
-    card.style.display = match ? "" : "none";
-    if (match) visible++;
-  });
-
-  document.getElementById("emptyState").style.display =
-    visible ? "none" : "block";
-}
-
-// BUTTON EVENTS
-document.getElementById("createBtn")
-  .addEventListener("click", createProject);
-
-document.getElementById("createQuick")
-  .addEventListener("click", createProject);
-
-document.getElementById("uploadBtn")
-  .addEventListener("click", uploadZip);
-
-document.getElementById("uploadNav")
-  .addEventListener("click", uploadZip);
-
-document.getElementById("searchInput")
-  .addEventListener("input", filterProjects);
-
-document.getElementById("viewAll")
-  .addEventListener("click", () => {
-    document.getElementById("searchInput").value = "";
-    filterProjects();
-  });
-
-// INITIALIZE
-async function initialize() {
-  const user = await checkUser();
-  if (!user) return;
-
-  await updateProfile(user);
-  await loadProjects(user);
-}
-
-initialize();
