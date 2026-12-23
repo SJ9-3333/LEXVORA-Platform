@@ -1,69 +1,84 @@
-// ==================================
 // LEXVORA PLATFORM
-// SUPABASE DATABASE + STORAGE
-// ==================================
 
 const db = window.supabase.createClient(
   window.SUPABASE_URL,
   window.SUPABASE_KEY
 );
 
-const zipInput = document.getElementById("zipInput");
 const projectGrid = document.getElementById("projectGrid");
+const zipInput = document.getElementById("zipInput");
 
-// Check logged-in user
+let currentUser = null;
+
+// CHECK LOGIN
 async function checkUser() {
   const { data, error } = await db.auth.getUser();
 
   if (error || !data.user) {
-    alert("Please login first.");
     window.location.href = "auth.html";
     return null;
   }
 
-  return data.user;
+  currentUser = data.user;
+  return currentUser;
 }
 
-// Create project
+// UPDATE PROFILE DISPLAY
+async function updateProfile(user) {
+  const name =
+    user.user_metadata?.full_name ||
+    user.email?.split("@")[0] ||
+    "User";
+
+  document.getElementById("userName").textContent = name;
+  document.getElementById("userAvatar").textContent =
+    name.charAt(0).toUpperCase();
+
+  document.getElementById("loginBtn").hidden = true;
+  document.getElementById("logoutBtn").hidden = false;
+}
+
+// LOGOUT
+document.getElementById("logoutBtn").addEventListener("click", async () => {
+  await db.auth.signOut();
+  window.location.href = "auth.html";
+});
+
+// CREATE PROJECT
 async function createProject() {
-  const user = await checkUser();
+  const user = currentUser || await checkUser();
   if (!user) return;
 
   const name = prompt("Enter your project name:");
+
   if (!name || !name.trim()) return;
 
-  const { error } = await db
-    .from("projects")
-    .insert({
-      user_id: user.id,
-      title: name.trim(),
-      visibility: "private"
-    });
+  const { error } = await db.from("projects").insert({
+    user_id: user.id,
+    title: name.trim(),
+    visibility: "private"
+  });
 
   if (error) {
-    alert(error.message);
+    alert("Project creation failed: " + error.message);
     return;
   }
 
   alert("Project created successfully!");
-  loadProjects();
+  await loadProjects(user);
 }
 
-// Upload ZIP
+// UPLOAD ZIP
 async function uploadZip() {
-  const user = await checkUser();
+  const user = currentUser || await checkUser();
   if (!user) return;
 
   zipInput.click();
 }
 
-// ZIP file selection
 zipInput.addEventListener("change", async () => {
-  const user = await checkUser();
-  if (!user) return;
-
   const file = zipInput.files[0];
-  if (!file) return;
+  if (!file || !currentUser) return;
 
   if (!file.name.toLowerCase().endsWith(".zip")) {
     alert("Please select a ZIP file.");
@@ -71,47 +86,40 @@ zipInput.addEventListener("change", async () => {
     return;
   }
 
-  const projectName = file.name.replace(/\.zip$/i, "");
-  const filePath = `${user.id}/${Date.now()}-${file.name}`;
+  const path = `${currentUser.id}/${Date.now()}-${file.name}`;
 
   const { error: uploadError } = await db.storage
     .from("project-files")
-    .upload(filePath, file);
+    .upload(path, file);
 
   if (uploadError) {
-    alert(uploadError.message);
+    alert("Upload failed: " + uploadError.message);
     zipInput.value = "";
     return;
   }
 
-  const { error: dbError } = await db
-    .from("projects")
-    .insert({
-      user_id: user.id,
-      title: projectName,
-      visibility: "private",
-      file_name: file.name,
-      file_path: filePath,
-      file_size: file.size
-    });
+  const { error: insertError } = await db.from("projects").insert({
+    user_id: currentUser.id,
+    title: file.name.replace(/\.zip$/i, ""),
+    visibility: "private",
+    file_name: file.name,
+    file_path: path,
+    file_size: file.size
+  });
 
-  if (dbError) {
-    await db.storage.from("project-files").remove([filePath]);
-    alert(dbError.message);
-    zipInput.value = "";
-    return;
+  if (insertError) {
+    await db.storage.from("project-files").remove([path]);
+    alert("Project save failed: " + insertError.message);
+  } else {
+    alert("Project uploaded successfully!");
+    await loadProjects(currentUser);
   }
 
-  alert("ZIP uploaded successfully!");
   zipInput.value = "";
-  loadProjects();
 });
 
-// Load projects
-async function loadProjects() {
-  const user = await checkUser();
-  if (!user) return;
-
+// LOAD PROJECTS
+async function loadProjects(user) {
   const { data, error } = await db
     .from("projects")
     .select("*")
@@ -119,7 +127,7 @@ async function loadProjects() {
     .order("created_at", { ascending: false });
 
   if (error) {
-    alert(error.message);
+    alert("Could not load projects: " + error.message);
     return;
   }
 
@@ -144,37 +152,48 @@ async function loadProjects() {
     title.textContent = project.title;
 
     const badge = document.createElement("span");
-    badge.className = "badge private";
+    badge.className = "badge" +
+      (project.visibility === "private" ? " private" : "");
     badge.textContent = project.visibility;
 
     titleRow.append(title, badge);
-    info.append(titleRow);
+
+    const meta = document.createElement("div");
+    meta.className = "meta";
+
+    const date = document.createElement("span");
+    date.textContent = new Date(project.created_at).toLocaleDateString();
+
+    meta.appendChild(date);
 
     if (project.file_path) {
       const download = document.createElement("button");
-      download.className = "btn";
-      download.textContent = "Download ZIP";
+      download.textContent = "Download";
       download.addEventListener("click", () => downloadProject(project));
-      info.append(download);
+      meta.appendChild(download);
     }
 
+    info.append(titleRow, meta);
     card.append(thumb, info);
-    projectGrid.append(card);
+    projectGrid.appendChild(card);
   });
 
   document.getElementById("projectCount").textContent = data.length;
+
   document.getElementById("emptyState").style.display =
     data.length ? "none" : "block";
+
+  filterProjects();
 }
 
-// Download ZIP
+// DOWNLOAD PROJECT
 async function downloadProject(project) {
   const { data, error } = await db.storage
     .from("project-files")
     .download(project.file_path);
 
   if (error) {
-    alert(error.message);
+    alert("Download failed: " + error.message);
     return;
   }
 
@@ -182,13 +201,28 @@ async function downloadProject(project) {
   const link = document.createElement("a");
 
   link.href = url;
-  link.download = project.file_name;
+  link.download = project.file_name || "project.zip";
   link.click();
 
   URL.revokeObjectURL(url);
 }
 
-// Connect buttons
+// SEARCH
+function filterProjects() {
+  const query = document.getElementById("searchInput").value.toLowerCase();
+  let visible = 0;
+
+  [...projectGrid.children].forEach(card => {
+    const match = (card.dataset.name || "").includes(query);
+    card.style.display = match ? "" : "none";
+    if (match) visible++;
+  });
+
+  document.getElementById("emptyState").style.display =
+    visible ? "none" : "block";
+}
+
+// BUTTON EVENTS
 document.getElementById("createBtn")
   .addEventListener("click", createProject);
 
@@ -201,18 +235,22 @@ document.getElementById("uploadBtn")
 document.getElementById("uploadNav")
   .addEventListener("click", uploadZip);
 
-// Search projects
 document.getElementById("searchInput")
-  .addEventListener("input", () => {
-    const query = document.getElementById("searchInput").value.toLowerCase();
+  .addEventListener("input", filterProjects);
 
-    document.querySelectorAll("#projectGrid .project").forEach(card => {
-      card.style.display = card.dataset.name.includes(query) ? "" : "none";
-    });
+document.getElementById("viewAll")
+  .addEventListener("click", () => {
+    document.getElementById("searchInput").value = "";
+    filterProjects();
   });
 
-// Start
-(async function init() {
+// INITIALIZE
+async function initialize() {
   const user = await checkUser();
-  if (user) await loadProjects();
-})();
+  if (!user) return;
+
+  await updateProfile(user);
+  await loadProjects(user);
+}
+
+initialize();
