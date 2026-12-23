@@ -1,5 +1,4 @@
-<!DOCTYPE html>
-<html lang="en">
+<!DOCTYPE html><html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,459 +6,189 @@
   <title>LEXVORA Platform</title>
   <link rel="stylesheet" href="style.css">
 </head>
-
-<body>
-
-<div class="app">
-
-  <!-- Sidebar -->
-  <aside>
+<body><div class="app">  <aside>
     <div class="brand">
       <span class="rocket">✦</span>
       <div>
         LEXVORA Platform
         <span class="tag">Build · Share · Grow</span>
       </div>
-    </div>
+    </div><nav>
+  <button class="nav active" data-view="Dashboard">⌂ Dashboard</button>
+  <button class="nav" data-view="My Projects">📁 My Projects</button>
+  <button class="nav" id="uploadNav">☁️ Upload Project</button>
+  <button class="nav" data-view="Public Projects">🌐 Public Projects</button>
+  <button class="nav" data-view="Premium Plans">👑 Premium Plans</button>
+  <button class="nav" data-view="Account">👤 Account</button>
+  <button class="nav" data-view="History">◷ History</button>
+  <button class="nav" data-view="Settings">⚙️ Settings</button>
+  <button class="nav" data-view="Help & Support">☏ Help & Support</button>
+</nav>
 
-    <nav>
-      <button class="nav active" data-view="Dashboard">⌂ Dashboard</button>
-      <button class="nav" data-view="My Projects">📁 My Projects</button>
-      <button class="nav" id="uploadNav">☁️ Upload Project</button>
-      <button class="nav" data-view="Public Projects">🌐 Public Projects</button>
-      <button class="nav" data-view="Premium Plans">👑 Premium Plans</button>
-      <button class="nav" data-view="Account">👤 Account</button>
-      <button class="nav" data-view="History">◷ History</button>
-      <button class="nav" data-view="Settings">⚙️ Settings</button>
-      <button class="nav" data-view="Help & Support">☏ Help & Support</button>
-    </nav>
-
-    <div class="pro-card">
-      <div class="big">🚀</div>
-      <strong>Upgrade to Pro</strong>
-      <p>Get more storage and project space.</p>
-      <button class="btn" id="plansBtn">View Plans →</button>
-    </div>
-  </aside>
-
-  <!-- Main Content -->
-  <main>
-
-    <header class="topbar">
-
-      <label class="search">
-        <span>⌕</span>
-        <input id="searchInput" type="search"
-          placeholder="Search projects...">
-      </label>
-
-      <div class="user">
-        <span>🔔</span>
-        <span class="avatar">👨🏻</span>
-        <span class="username">My Account ▾</span>
-
-        <a href="auth.html" class="login-btn">
-          Login / Sign Up
-        </a>
-      </div>
-
-    </header>
-
-    <div class="content">
-
-      <!-- Welcome -->
-      <section class="hero">
-        <div>
-          <h1>Welcome Back! 👋</h1>
-          <p>Upload, manage and share your code projects with the world.</p>
-
-          <button class="btn" id="createBtn">
-            ＋ Create New Project →
-          </button>
-        </div>
-
-        <div class="hero-art">💻</div>
-      </section>
-
-      <!-- Quick Actions -->
-      <section class="quick">
-
-        <button class="quick-card" id="uploadBtn">
-          <span class="qico">☁️</span>
-          <span>
-            <strong>Upload ZIP File</strong>
-            <small>Choose a ZIP file</small>
-          </span>
-        </button>
-
-        <button class="quick-card" id="createQuick">
-          <span class="qico">📂</span>
-          <span>
-            <strong>Create Project</strong>
-            <small>Start a new project</small>
-          </span>
-        </button>
-
-        <button class="quick-card" data-view="Public Projects">
-          <span class="qico">🌐</span>
-          <span>
-            <strong>Browse Projects</strong>
-            <small>Explore public projects</small>
-          </span>
-        </button>
-
-        <button class="quick-card" data-view="Premium Plans">
-          <span class="qico">👑</span>
-          <span>
-            <strong>Upgrade Plan</strong>
-            <small>Explore premium features</small>
-          </span>
-        </button>
-
-      </section>
-
-      <!-- Statistics -->
-      <section class="stats">
-
-        <div class="stat">
-          <span class="sico">📁</span>
-          <div>
-            <strong id="projectCount">3</strong>
-            <small>Total Projects</small>
-          </div>
-        </div>
-
-        <div class="stat">
-          <span class="sico">👥</span>
-          <div>
-            <strong>1</strong>
-            <small>Demo Account</small>
-          </div>
-        </div>
-
-        <div class="stat">
-          <span class="sico">☁️</span>
-          <div>
-            <strong>0 MB</strong>
-            <small>Storage Used</small>
-          </div>
-        </div>
-
-        <div class="stat">
-          <span class="sico">⬇️</span>
-          <div>
-            <strong>0</strong>
-            <small>Downloads</small>
-          </div>
-        </div>
-
-      </section>
-
-      <!-- Projects -->
-      <section class="lower">
-
-        <div class="projects">
-
-          <div class="section-head">
-            <h2>📁 My Projects</h2>
-            <button class="text-btn" id="viewAll">
-              View All →
-            </button>
-          </div>
-
-          <div class="project-grid" id="projectGrid">
-
-            <article class="project" data-name="portfolio website">
-              <div class="thumb">🌐</div>
-              <div class="project-info">
-                <div class="project-title">
-                  Portfolio Website
-                  <span class="badge">Public</span>
-                </div>
-                <div class="meta">
-                  <span>Sample project</span>
-                  <span>⋮</span>
-                </div>
-              </div>
-            </article>
-
-            <article class="project" data-name="calculator app">
-              <div class="thumb">🧮</div>
-              <div class="project-info">
-                <div class="project-title">
-                  Calculator App
-                  <span class="badge private">Private</span>
-                </div>
-                <div class="meta">
-                  <span>Sample project</span>
-                  <span>⋮</span>
-                </div>
-              </div>
-            </article>
-
-            <article class="project" data-name="nature gallery">
-              <div class="thumb">🏞️</div>
-              <div class="project-info">
-                <div class="project-title">
-                  Nature Gallery
-                  <span class="badge">Public</span>
-                </div>
-                <div class="meta">
-                  <span>Sample project</span>
-                  <span>⋮</span>
-                </div>
-              </div>
-            </article>
-
-          </div>
-
-          <div class="empty" id="emptyState">
-            No matching projects found.
-          </div>
-
-        </div>
-
-        <!-- Right Sidebar -->
-        <div class="right-col">
-
-          <div class="side-card">
-            <h3>☁️ Storage Usage</h3>
-
-            <div class="usage-line">
-              <span>0 MB / 100 MB</span>
-              <span>0%</span>
-            </div>
-
-            <div class="bar">
-              <span style="width:0"></span>
-            </div>
-
-            <small>Free plan · Demo display</small>
-          </div>
-
-          <div class="side-card">
-            <h3>⚡ Recent Activity</h3>
-
-            <div class="activity">
-
-              <div class="activity-item">
-                🟣
-                <div>
-                  Dashboard opened
-                  <small>Just now</small>
-                </div>
-              </div>
-
-              <div class="activity-item">
-                🟢
-                <div>
-                  Sample projects displayed
-                  <small>Demo content</small>
-                </div>
-              </div>
-
-            </div>
-          </div>
-
-        </div>
-
-      </section>
-
-    </div>
-  </main>
+<div class="pro-card">
+  <div class="big">🚀</div>
+  <strong>Upgrade to Pro</strong>
+  <p>Get more storage and project space.</p>
+  <button class="btn" id="plansBtn">View Plans →</button>
 </div>
 
-<!-- ZIP Upload Input -->
-<input type="file" id="zipInput"
-  accept=".zip,application/zip" hidden>
-
-<script>
-
-const zipInput = document.getElementById("zipInput");
-const projectGrid = document.getElementById("projectGrid");
-
-function uploadZip() {
-  zipInput.click();
-}
-
-document.getElementById("uploadBtn")
-  .addEventListener("click", uploadZip);
-
-document.getElementById("uploadNav")
-  .addEventListener("click", uploadZip);
-
-
-function createProject() {
-
-  const name = prompt("Enter your project name:");
-
-  if (!name || !name.trim()) return;
-
-  addProject(name.trim(), "Private");
-}
-
-
-function addProject(name, visibility) {
-
-  const card = document.createElement("article");
-  card.className = "project";
-  card.dataset.name = name.toLowerCase();
-
-  const thumb = document.createElement("div");
-  thumb.className = "thumb";
-  thumb.textContent = "📦";
-
-  const info = document.createElement("div");
-  info.className = "project-info";
-
-  const titleRow = document.createElement("div");
-  titleRow.className = "project-title";
-
-  const title = document.createElement("span");
-  title.textContent = name;
-
-  const badge = document.createElement("span");
-  badge.className =
-    "badge" + (visibility === "Private" ? " private" : "");
-  badge.textContent = visibility;
-
-  titleRow.append(title, badge);
-
-  const meta = document.createElement("div");
-  meta.className = "meta";
-  meta.innerHTML =
-    "<span>New demo project</span><span>⋮</span>";
-
-  info.append(titleRow, meta);
-  card.append(thumb, info);
-
-  projectGrid.prepend(card);
-
-  document.getElementById("projectCount").textContent =
-    projectGrid.children.length;
-
-  filterProjects();
-}
-
-
-document.getElementById("createBtn")
-  .addEventListener("click", createProject);
-
-document.getElementById("createQuick")
-  .addEventListener("click", createProject);
-
-
-zipInput.addEventListener("change", () => {
-
-  const file = zipInput.files[0];
-
-  if (!file) return;
-
-  if (!file.name.toLowerCase().endsWith(".zip")) {
-    alert("Please select a ZIP file.");
-    zipInput.value = "";
-    return;
-  }
-
-  const name = file.name.replace(/\.zip$/i, "");
-
-  addProject(name, "Private");
-
-  alert(
-    "Demo only: ZIP selected, but server upload is not connected yet."
-  );
-
-  zipInput.value = "";
-
-});
-
-
-function filterProjects() {
-
-  const query =
-    document.getElementById("searchInput").value.toLowerCase();
-
-  let visible = 0;
-
-  [...projectGrid.children].forEach(card => {
-
-    const match =
-      (card.dataset.name || "").includes(query);
-
-    card.style.display = match ? "" : "none";
-
-    if (match) visible++;
-  });
-
-  document.getElementById("emptyState").style.display =
-    visible ? "none" : "block";
-}
-
-
-document.getElementById("searchInput")
-  .addEventListener("input", filterProjects);
-
-
-document.getElementById("viewAll")
-  .addEventListener("click", () => {
-
-    document.getElementById("searchInput").value = "";
-    filterProjects();
-
-  });
-
-
-document.querySelectorAll("[data-view]")
-  .forEach(button => {
-
-    button.addEventListener("click", () => {
-
-      document.querySelectorAll(".nav")
-        .forEach(nav => nav.classList.remove("active"));
-
-      if (button.classList.contains("nav")) {
-        button.classList.add("active");
-      }
-
-      const view = button.dataset.view;
-
-      if (view === "My Projects") {
-        document.querySelector(".projects")
-          .scrollIntoView({ behavior: "smooth" });
-      }
-      else if (view === "Dashboard") {
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      }
-      else if (view) {
-        alert(view + " page will be connected in a future development step.");
-      }
-
-    });
-
-  });
-
-
-document.getElementById("plansBtn")
-  .addEventListener("click", () => {
-
-    alert("Plans and payments will be connected after backend setup.");
-
-  });
-
-</script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
-<script>
-const SUPABASE_URL = "https://uizgwuolxshpqjcupxcx.supabase.co";
-const SUPABASE_KEY = "sb_publishable_7b3ZgZVgL33jdsCJKwYjKg_hheM1TBF";
-
-const supabaseClient = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
-<script src="script.js"></script>
-
-</body>
+  </aside>  <main>
+    <header class="topbar">  <label class="search">
+    <span>⌕</span>
+    <input id="searchInput" type="search" placeholder="Search projects...">
+  </label>
+
+  <div class="user">
+    <span>🔔</span>
+
+    <span class="avatar" id="userAvatar">👤</span>
+
+    <span class="username" id="userName">My Account ▾</span>
+
+    <a href="auth.html" class="login-btn" id="loginBtn">
+      Login / Sign Up
+    </a>
+
+    <button id="logoutBtn" hidden>Logout</button>
+  </div>
+
+</header>
+
+<div class="content">
+
+  <section class="hero">
+    <div>
+      <h1>Welcome Back! 👋</h1>
+      <p>Upload, manage and share your code projects with the world.</p>
+      <button class="btn" id="createBtn">＋ Create New Project →</button>
+    </div>
+    <div class="hero-art">💻</div>
+  </section>
+
+  <section class="quick">
+
+    <button class="quick-card" id="uploadBtn">
+      <span class="qico">☁️</span>
+      <span>
+        <strong>Upload ZIP File</strong>
+        <small>Choose a ZIP file</small>
+      </span>
+    </button>
+
+    <button class="quick-card" id="createQuick">
+      <span class="qico">📂</span>
+      <span>
+        <strong>Create Project</strong>
+        <small>Start a new project</small>
+      </span>
+    </button>
+
+    <button class="quick-card" data-view="Public Projects">
+      <span class="qico">🌐</span>
+      <span>
+        <strong>Browse Projects</strong>
+        <small>Explore public projects</small>
+      </span>
+    </button>
+
+    <button class="quick-card" data-view="Premium Plans">
+      <span class="qico">👑</span>
+      <span>
+        <strong>Upgrade Plan</strong>
+        <small>Explore premium features</small>
+      </span>
+    </button>
+
+  </section>
+
+  <section class="stats">
+
+    <div class="stat">
+      <span class="sico">📁</span>
+      <div>
+        <strong id="projectCount">0</strong>
+        <small>Total Projects</small>
+      </div>
+    </div>
+
+    <div class="stat">
+      <span class="sico">👥</span>
+      <div>
+        <strong>1</strong>
+        <small>Account</small>
+      </div>
+    </div>
+
+    <div class="stat">
+      <span class="sico">☁️</span>
+      <div>
+        <strong>0 MB</strong>
+        <small>Storage Used</small>
+      </div>
+    </div>
+
+    <div class="stat">
+      <span class="sico">⬇️</span>
+      <div>
+        <strong>0</strong>
+        <small>Downloads</small>
+      </div>
+    </div>
+
+  </section>
+
+  <section class="lower">
+
+    <div class="projects">
+
+      <div class="section-head">
+        <h2>📁 My Projects</h2>
+        <button class="text-btn" id="viewAll">View All →</button>
+      </div>
+
+      <div class="project-grid" id="projectGrid"></div>
+
+      <div class="empty" id="emptyState">
+        No projects found. Create your first project!
+      </div>
+
+    </div>
+
+    <div class="right-col">
+
+      <div class="side-card">
+        <h3>☁️ Storage Usage</h3>
+        <div class="usage-line">
+          <span>0 MB / 100 MB</span>
+          <span>0%</span>
+        </div>
+        <div class="bar">
+          <span style="width:0"></span>
+        </div>
+        <small>Free plan</small>
+      </div>
+
+      <div class="side-card">
+        <h3>⚡ Recent Activity</h3>
+        <div class="activity">
+          <div class="activity-item">
+            🟣
+            <div>
+              Dashboard opened
+              <small>Just now</small>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+</div>
+
+  </main>
+</div><input type="file" id="zipInput" accept=".zip,application/zip" hidden><!-- Supabase Library --><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><!-- Supabase Configuration --><script>
+window.SUPABASE_URL = "https://uizgwuolxshpqjcupxcx.supabase.co";
+window.SUPABASE_KEY = "sb_publishable_7b3ZgZVgL33jdsCJKwYjKg_hheM1TBF";
+</script><!-- Main JavaScript --><script src="script.js"></script></body>
 </html>
