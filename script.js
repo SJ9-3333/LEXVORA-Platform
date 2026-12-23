@@ -139,7 +139,6 @@ async function loadProjects(user) {
     card.dataset.name = project.title.toLowerCase();
     card.style.cursor = "pointer";
 
-    // Open Project Dashboard
     card.addEventListener("click", () => {
       window.location.href =
         "project.html?id=" + encodeURIComponent(project.id);
@@ -197,4 +196,3 @@ async function loadProjects(user) {
 
   filterProjects();
 }
-
