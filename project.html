@@ -99,19 +99,28 @@
     #fileList {
       margin-top: 15px;
       overflow-wrap: anywhere;
+      text-align: left;
     }
 
     .preview {
       background: #f8fafc;
-      padding: 35px;
-      text-align: center;
+      padding: 15px;
       border-radius: 10px;
-      color: #64748b;
+    }
+
+    #previewFrame {
+      width: 100%;
+      height: 650px;
+      display: block;
+      border: 1px solid #dbe2ea;
+      border-radius: 8px;
+      background: white;
     }
 
     @media(max-width:600px) {
       .container {
         padding: 12px;
+        margin: 15px auto;
       }
 
       .box {
@@ -120,6 +129,14 @@
 
       h1 {
         font-size: 23px;
+      }
+
+      header {
+        padding: 14px;
+      }
+
+      #previewFrame {
+        height: 500px;
       }
     }
   </style>
@@ -134,9 +151,7 @@
 
 <main class="container">
 
-  <!-- PROJECT DETAILS -->
   <section class="box">
-
     <h1 id="projectTitle">Loading Project...</h1>
 
     <p id="projectDescription" class="details">
@@ -153,20 +168,15 @@
     <button id="deleteBtn" class="danger">
       Delete Project
     </button>
-
   </section>
 
-  <!-- FILE UPLOAD -->
   <section class="box">
-
     <h3>Project Files</h3>
 
     <div class="file-area">
       <p>Upload your project ZIP file</p>
 
-      <button id="uploadBtn">
-        Upload ZIP
-      </button>
+      <button id="uploadBtn">Upload ZIP</button>
 
       <input
         type="file"
@@ -179,34 +189,35 @@
         No ZIP file uploaded yet.
       </div>
     </div>
-
   </section>
 
-  <!-- LIVE PREVIEW -->
   <section class="box">
-
     <h3>Live Preview</h3>
 
     <div class="preview">
-      <p>Website preview will appear here.</p>
-
-      <button id="previewBtn">
-        Open Preview
-      </button>
+      <iframe
+        id="previewFrame"
+        title="Project Live Preview"
+        sandbox="allow-scripts"
+        srcdoc="<p style='font-family:Arial;text-align:center;padding:40px;color:#64748b'>Upload a ZIP and open its index.html file to see the preview.</p>"
+      ></iframe>
     </div>
 
+    <button id="previewBtn">Open Website Preview</button>
   </section>
 
 </main>
 
-<!-- SUPABASE -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <script>
+  // Copy your existing values from index.html.
   window.SUPABASE_URL = "https://uizgwuolxshpqjcupxcx.supabase.co";
   window.SUPABASE_KEY = "sb_publishable_7b3ZgZVgL33jdsCJKwYjKg_hheM1TBF";
 </script>
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+
 <script src="project.js"></script>
 
 </body>
