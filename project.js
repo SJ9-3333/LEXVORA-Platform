@@ -304,45 +304,54 @@ async function newFile() {
   }
 
   try {
+    // Create new file inside ZIP
     projectZip.file(path, "");
 
+    // Update File Manager
     refreshFileManager();
 
-    // Open new file directly
-    await openFile(path);
+    // Initialize Code Editor
+    initializeEditor();
 
-    // Focus and refresh editor
-    if (editor) {
-      editor.refresh();
-      editor.focus();
+    if (!editor) return;
+
+    // Select newly created file
+    selectedFile = path;
+
+    // Set editor mode
+    editor.setOption("mode", getEditorMode(path));
+
+    // Open empty file directly in editor
+    editor.setValue("");
+    editor.refresh();
+    editor.focus();
+
+    // Update editor filename
+    if ($("editorFileName")) {
+      $("editorFileName").textContent = path;
     }
 
-    // Scroll to editor
-    const editorSection = $("codeEditor")?.closest(".editor-section");
-
-if (editorSection) {
-  window.scrollTo({
-    top: editorSection.getBoundingClientRect().top + window.scrollY - 20,
-    behavior: "smooth"
-  });
-}
-
-    if (editorSection) {
-      editorSection.scrollIntoView({
-        behavior: "smooth",
-        block: "center"
-      });
-    }
-
+    // Show status
     if ($("fileManagerStatus")) {
       $("fileManagerStatus").textContent =
         "New file created: " + path;
     }
 
+    // Scroll directly to CodeMirror editor
+    const editorElement = editor.getWrapperElement();
+
+    editorElement.scrollIntoView({
+      behavior: "smooth",
+      block: "start"
+    });
+
+    editor.focus();
+
   } catch (error) {
     showMessage("Could not create file: " + error.message);
   }
 }
+
 
 /* CREATE NEW FOLDER */
 
