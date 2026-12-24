@@ -318,9 +318,14 @@ async function newFile() {
     }
 
     // Scroll to editor
-    const editorSection =
-      $("codeEditor")?.closest(".editor-section") ||
-      $("codeEditor");
+    const editorSection = $("codeEditor")?.closest(".editor-section");
+
+if (editorSection) {
+  window.scrollTo({
+    top: editorSection.getBoundingClientRect().top + window.scrollY - 20,
+    behavior: "smooth"
+  });
+}
 
     if (editorSection) {
       editorSection.scrollIntoView({
