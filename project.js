@@ -5,10 +5,11 @@ const db = window.supabase.createClient(
 
 let currentUser = null;
 let currentProject = null;
+let zipFiles = {};
+let blobUrls = {};
 
-const projectId = new URLSearchParams(window.location.search).get("id");
-
-const $ = (id) => document.getElementById(id);
+const projectId = new URLSearchParams(location.search).get("id");
+const $ = id => document.getElementById(id);
 
 function showMessage(message) {
   alert(message);
@@ -18,7 +19,7 @@ async function checkLogin() {
   const { data, error } = await db.auth.getUser();
 
   if (error || !data.user) {
-    window.location.href = "auth.html";
+    location.href = "auth.html";
     return false;
   }
 
@@ -29,7 +30,7 @@ async function checkLogin() {
 async function loadProject() {
   if (!projectId) {
     showMessage("Project ID is missing.");
-    window.location.href = "index.html";
+    location.href = "index.html";
     return;
   }
 
@@ -42,70 +43,288 @@ async function loadProject() {
 
   if (error || !data) {
     showMessage("Project not found.");
-    window.location.href = "index.html";
+    location.href = "index.html";
     return;
   }
 
   currentProject = data;
   displayProject();
+
+  if (currentProject.file_path) {
+    await extractZip();
+  }
 }
 
 function displayProject() {
-  if ($("projectTitle")) {
+  if ($("projectTitle"))
     $("projectTitle").textContent = currentProject.title;
-  }
 
-  if ($("projectDescription")) {
+  if ($("projectDescription"))
     $("projectDescription").textContent =
       currentProject.description || "No description added.";
-  }
 
-  if ($("ownerName")) {
+  if ($("ownerName"))
     $("ownerName").textContent =
-      currentUser.user_metadata?.full_name ||
-      currentUser.email;
-  }
+      currentUser.user_metadata?.full_name || currentUser.email;
 
-  if ($("projectDate")) {
+  if ($("projectDate"))
     $("projectDate").textContent =
       new Date(currentProject.created_at).toLocaleDateString();
-  }
-
-  displayFile();
 }
 
-function displayFile() {
+function clearBlobUrls() {
+  Object.values(blobUrls).forEach(url => URL.revokeObjectURL(url));
+  blobUrls = {};
+}
+
+async function extractZip() {
+  if (!currentProject.file_path) return;
+
+  if (typeof JSZip === "undefined") {
+    showMessage("JSZip library not loaded. Please refresh the page.");
+    return;
+  }
+
+  const fileList = $("fileList");
+
+  if (fileList) fileList.textContent = "Extracting ZIP...";
+
+  clearBlobUrls();
+  zipFiles = {};
+
+  const { data, error } = await db.storage
+    .from("project-files")
+    .createSignedUrl(currentProject.file_path, 120);
+
+  if (error) {
+    showMessage("Could not access ZIP: " + error.message);
+    return;
+  }
+
+  try {
+    const response = await fetch(data.signedUrl);
+
+    if (!response.ok) throw new Error("Could not download ZIP.");
+
+    const zipBlob = await response.blob();
+    const zip = await JSZip.loadAsync(zipBlob);
+
+    for (const [path, file] of Object.entries(zip.files)) {
+      if (!file.dir) {
+        zipFiles[path] = file;
+      }
+    }
+
+    displayFileList();
+
+  } catch (error) {
+    if (fileList) fileList.textContent = "ZIP extraction failed.";
+    showMessage(error.message);
+  }
+}
+
+function displayFileList() {
   const fileList = $("fileList");
   if (!fileList) return;
 
   fileList.innerHTML = "";
 
-  if (!currentProject.file_path) {
-    fileList.textContent = "No ZIP file uploaded yet.";
+  const paths = Object.keys(zipFiles);
+
+  if (!paths.length) {
+    fileList.textContent = "No files found inside ZIP.";
     return;
   }
 
-  const fileBox = document.createElement("div");
-  fileBox.style.padding = "15px";
-  fileBox.style.marginTop = "10px";
-  fileBox.style.border = "1px solid #ddd";
-  fileBox.style.borderRadius = "8px";
+  const heading = document.createElement("h3");
+  heading.textContent = "Project Files (" + paths.length + ")";
+  fileList.appendChild(heading);
 
-  const fileName = document.createElement("span");
-  fileName.textContent = currentProject.file_name || "Project ZIP";
+  paths.sort().forEach(path => {
+    const row = document.createElement("div");
 
-  const downloadBtn = document.createElement("button");
-  downloadBtn.textContent = "Download ZIP";
-  downloadBtn.style.marginLeft = "15px";
+    row.style.cssText = `
+      padding:10px;
+      margin:6px 0;
+      border:1px solid #ddd;
+      border-radius:7px;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:10px;
+      cursor:pointer;
+      overflow-wrap:anywhere;
+    `;
 
-  downloadBtn.addEventListener("click", downloadZip);
+    const name = document.createElement("span");
+    name.textContent = "📄 " + path;
 
-  fileBox.append(fileName, downloadBtn);
-  fileList.appendChild(fileBox);
+    const button = document.createElement("button");
+    button.textContent = "Open";
+    button.style.cssText = "padding:7px 14px;cursor:pointer;";
+
+    button.addEventListener("click", () => openFile(path));
+
+    row.addEventListener("click", () => openFile(path));
+
+    row.append(name, button);
+    fileList.appendChild(row);
+  });
+
+  const downloadButton = document.createElement("button");
+  downloadButton.textContent = "Download ZIP";
+  downloadButton.style.cssText = "margin-top:12px;padding:10px 18px;";
+  downloadButton.addEventListener("click", downloadZip);
+
+  fileList.appendChild(downloadButton);
+}
+
+function getMimeType(path) {
+  const extension = path.split(".").pop().toLowerCase();
+
+  const types = {
+    html: "text/html",
+    htm: "text/html",
+    css: "text/css",
+    js: "text/javascript",
+    json: "application/json",
+    txt: "text/plain",
+    png: "image/png",
+    jpg: "image/jpeg",
+    jpeg: "image/jpeg",
+    gif: "image/gif",
+    svg: "image/svg+xml",
+    webp: "image/webp",
+    ico: "image/x-icon",
+    mp3: "audio/mpeg",
+    mp4: "video/mp4",
+    pdf: "application/pdf"
+  };
+
+  return types[extension] || "application/octet-stream";
+}
+
+async function getBlobUrl(path) {
+  if (blobUrls[path]) return blobUrls[path];
+
+  const file = zipFiles[path];
+  if (!file) return null;
+
+  const content = await file.async("blob");
+  const blob = new Blob([content], {
+    type: getMimeType(path)
+  });
+
+  blobUrls[path] = URL.createObjectURL(blob);
+
+  return blobUrls[path];
+}
+
+function resolvePath(base, relative) {
+  try {
+    relative = decodeURIComponent(relative);
+  } catch (e) {}
+
+  const parts = base.split("/");
+  parts.pop();
+
+  relative.split("/").forEach(part => {
+    if (part === "..") parts.pop();
+    else if (part && part !== ".") parts.push(part);
+  });
+
+  return parts.join("/");
+}
+
+async function openFile(path) {
+  const extension = path.split(".").pop().toLowerCase();
+
+  if (["html", "htm"].includes(extension)) {
+    await previewHTML(path);
+    return;
+  }
+
+  const url = await getBlobUrl(path);
+
+  if (!url) {
+    showMessage("File could not be opened.");
+    return;
+  }
+
+  window.open(url, "_blank");
+}
+
+async function previewHTML(path) {
+  const file = zipFiles[path];
+
+  if (!file) return;
+
+  let html = await file.async("text");
+
+  const parser = new DOMParser();
+  const doc = parser.parseFromString(html, "text/html");
+
+  const elements = doc.querySelectorAll("[src], [href]");
+
+  for (const element of elements) {
+    for (const attribute of ["src", "href"]) {
+      const value = element.getAttribute(attribute);
+
+      if (
+        !value ||
+        value.startsWith("#") ||
+        /^(https?:|data:|blob:|mailto:|tel:|javascript:|\/\/)/i.test(value)
+      ) continue;
+
+      const cleanPath = value.split("?")[0].split("#")[0];
+      const target = resolvePath(path, cleanPath);
+
+      const url = await getBlobUrl(target);
+
+      if (url) {
+        element.setAttribute(attribute, url);
+      }
+    }
+  }
+
+  const preview = $("previewFrame");
+
+  if (!preview) {
+    const container = document.createElement("div");
+    container.style.cssText = "margin-top:20px;";
+
+    const title = document.createElement("h3");
+    title.textContent = "Live Preview";
+
+    const iframe = document.createElement("iframe");
+    iframe.id = "previewFrame";
+
+    container.append(title, iframe);
+
+    if ($("fileList")) {
+      $("fileList").after(container);
+    } else {
+      document.body.appendChild(container);
+    }
+  }
+
+  const frame = $("previewFrame");
+
+  frame.style.cssText = `
+    width:100%;
+    height:600px;
+    border:1px solid #ccc;
+    border-radius:10px;
+    background:white;
+  `;
+
+  frame.setAttribute("sandbox", "allow-scripts");
+  frame.srcdoc = doc.documentElement.outerHTML;
 }
 
 async function uploadZip() {
   const input = $("zipInput");
+
   if (!input || !input.files.length) return;
 
   const file = input.files[0];
@@ -119,7 +338,7 @@ async function uploadZip() {
   const uploadPath =
     `${currentUser.id}/${projectId}/${Date.now()}-${file.name}`;
 
-  showMessage("Uploading ZIP file. Please wait.");
+  showMessage("Uploading ZIP. Please wait.");
 
   const { error: uploadError } = await db.storage
     .from("project-files")
@@ -147,7 +366,7 @@ async function uploadZip() {
 
   if (error) {
     await db.storage.from("project-files").remove([uploadPath]);
-    showMessage("Could not save file details: " + error.message);
+    showMessage("Could not save ZIP details: " + error.message);
     input.value = "";
     return;
   }
@@ -158,16 +377,18 @@ async function uploadZip() {
     await db.storage.from("project-files").remove([oldPath]);
   }
 
-  displayFile();
+  clearBlobUrls();
+  zipFiles = {};
+
   input.value = "";
-  showMessage("ZIP uploaded successfully!");
+
+  await extractZip();
+
+  showMessage("ZIP uploaded and extracted successfully!");
 }
 
 async function downloadZip() {
-  if (!currentProject.file_path) {
-    showMessage("No ZIP file available.");
-    return;
-  }
+  if (!currentProject.file_path) return;
 
   const { data, error } = await db.storage
     .from("project-files")
@@ -181,15 +402,11 @@ async function downloadZip() {
   const link = document.createElement("a");
   link.href = data.signedUrl;
   link.download = currentProject.file_name || "project.zip";
-  link.target = "_blank";
   link.click();
 }
 
 async function renameProject() {
-  const newName = prompt(
-    "Enter new project name:",
-    currentProject.title
-  );
+  const newName = prompt("Enter new project name:", currentProject.title);
 
   if (!newName || !newName.trim()) return;
 
@@ -208,23 +425,20 @@ async function renameProject() {
 
   currentProject = data;
   displayProject();
+
   showMessage("Project renamed successfully!");
 }
 
 async function deleteProject() {
-  const confirmDelete = confirm(
-    "Are you sure you want to delete this project?"
-  );
-
-  if (!confirmDelete) return;
+  if (!confirm("Are you sure you want to delete this project?")) return;
 
   if (currentProject.file_path) {
-    const { error: storageError } = await db.storage
+    const { error } = await db.storage
       .from("project-files")
       .remove([currentProject.file_path]);
 
-    if (storageError) {
-      showMessage("Could not delete ZIP file: " + storageError.message);
+    if (error) {
+      showMessage("Could not delete ZIP: " + error.message);
       return;
     }
   }
@@ -240,14 +454,23 @@ async function deleteProject() {
     return;
   }
 
+  clearBlobUrls();
+
   showMessage("Project deleted successfully!");
-  window.location.href = "index.html";
+  location.href = "index.html";
 }
 
 function previewProject() {
-  showMessage(
-    "Live Preview is not connected yet. We will set it up separately."
+  const htmlFile = Object.keys(zipFiles).find(path =>
+    /(^|\/)index\.html?$/i.test(path)
   );
+
+  if (!htmlFile) {
+    showMessage("No index.html file found inside ZIP.");
+    return;
+  }
+
+  previewHTML(htmlFile);
 }
 
 async function initializeProject() {
@@ -278,5 +501,7 @@ async function initializeProject() {
     $("previewBtn").addEventListener("click", previewProject);
   }
 }
+
+window.addEventListener("beforeunload", clearBlobUrls);
 
 initializeProject();
