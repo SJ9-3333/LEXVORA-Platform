@@ -795,28 +795,34 @@ async function deleteProject() {
 /* INITIALIZE */
 
 async function initializeProject() {
-  const loggedIn = await checkLogin();
-  if (!loggedIn) return;
+// Attach button events first
+$("saveCodeBtn")?.addEventListener("click", saveCode);
 
-  await loadProject();
+$("newFileBtn")?.addEventListener("click", newFile);
+$("newFolderBtn")?.addEventListener("click", newFolder);
+$("renameFileBtn")?.addEventListener("click", renameFile);
+$("deleteFileBtn")?.addEventListener("click", deleteFile);
 
-  $("saveCodeBtn")?.addEventListener("click", saveCode);
+$("uploadBtn")?.addEventListener("click", () => {
+$("zipInput")?.click();
+});
 
-  $("newFileBtn")?.addEventListener("click", newFile);
-  $("newFolderBtn")?.addEventListener("click", newFolder);
-  $("renameFileBtn")?.addEventListener("click", renameFile);
-  $("deleteFileBtn")?.addEventListener("click", deleteFile);
+$("zipInput")?.addEventListener("change", uploadZip);
+$("renameBtn")?.addEventListener("click", renameProject);
+$("deleteBtn")?.addEventListener("click", deleteProject);
+$("previewBtn")?.addEventListener("click", previewProject);
 
-  $("uploadBtn")?.addEventListener("click", () => {
-    $("zipInput")?.click();
-  });
+// Check login and load project
+const loggedIn = await checkLogin();
+if (!loggedIn) return;
 
-  $("zipInput")?.addEventListener("change", uploadZip);
-  $("renameBtn")?.addEventListener("click", renameProject);
-  $("deleteBtn")?.addEventListener("click", deleteProject);
-  $("previewBtn")?.addEventListener("click", previewProject);
+await loadProject();
 }
 
 window.addEventListener("beforeunload", clearBlobUrls);
 
+if (document.readyState === "loading") {
+document.addEventListener("DOMContentLoaded", initializeProject);
+} else {
 initializeProject();
+}
