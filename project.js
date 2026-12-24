@@ -5,6 +5,7 @@ const db = window.supabase.createClient(
 
 let currentUser = null;
 let currentProject = null;
+let projectZip = null;
 let zipFiles = {};
 let blobUrls = {};
 let editor = null;
@@ -79,18 +80,19 @@ function clearBlobUrls() {
   blobUrls = {};
 }
 
+/* CODE EDITOR */
+
 function initializeEditor() {
+  if (editor) return;
+
   if (typeof CodeMirror === "undefined" || !$("codeEditor")) {
-    showMessage("Code Editor library not loaded. Refresh the page.");
+    showMessage("Code Editor library not loaded.");
     return;
   }
-
-  if (editor) return;
 
   editor = CodeMirror.fromTextArea($("codeEditor"), {
     lineNumbers: true,
     mode: "htmlmixed",
-    theme: "default",
     lineWrapping: true,
     tabSize: 2,
     indentUnit: 2
@@ -114,6 +116,8 @@ function getEditorMode(path) {
   return modes[ext] || "text/plain";
 }
 
+/* ZIP EXTRACTION */
+
 async function extractZip() {
   if (!currentProject.file_path) return;
 
@@ -122,12 +126,10 @@ async function extractZip() {
     return;
   }
 
-  const fileList = $("fileList");
-
-  if (fileList) fileList.textContent = "Extracting ZIP...";
+  if ($("fileList"))
+    $("fileList").textContent = "Extracting ZIP...";
 
   clearBlobUrls();
-  zipFiles = {};
 
   const { data, error } = await db.storage
     .from("project-files")
@@ -141,23 +143,28 @@ async function extractZip() {
   try {
     const response = await fetch(data.signedUrl);
 
-    if (!response.ok) throw new Error("Could not download ZIP.");
+    if (!response.ok)
+      throw new Error("Could not download ZIP.");
 
-    const zipBlob = await response.blob();
-    const zip = await JSZip.loadAsync(zipBlob);
+    const blob = await response.blob();
 
-    for (const [path, file] of Object.entries(zip.files)) {
+    projectZip = await JSZip.loadAsync(blob);
+    zipFiles = {};
+
+    for (const [path, file] of Object.entries(projectZip.files)) {
       if (!file.dir) zipFiles[path] = file;
     }
 
     displayFileList();
+    displayFileManager();
     initializeEditor();
 
   } catch (error) {
-    if (fileList) fileList.textContent = "ZIP extraction failed.";
-    showMessage(error.message);
+    showMessage("ZIP extraction failed: " + error.message);
   }
 }
+
+/* FILE LIST */
 
 function displayFileList() {
   const fileList = $("fileList");
@@ -188,7 +195,6 @@ function displayFileList() {
       justify-content:space-between;
       align-items:center;
       gap:10px;
-      cursor:pointer;
       overflow-wrap:anywhere;
     `;
 
@@ -197,14 +203,8 @@ function displayFileList() {
 
     const button = document.createElement("button");
     button.textContent = "Open";
-    button.style.cssText = "padding:7px 14px;cursor:pointer;";
 
-    button.addEventListener("click", event => {
-      event.stopPropagation();
-      openFile(path);
-    });
-
-    row.addEventListener("click", () => openFile(path));
+    button.addEventListener("click", () => openFile(path));
 
     row.append(name, button);
     fileList.appendChild(row);
@@ -212,56 +212,233 @@ function displayFileList() {
 
   const downloadButton = document.createElement("button");
   downloadButton.textContent = "Download ZIP";
-  downloadButton.style.cssText = "margin-top:12px;padding:10px 18px;";
+  downloadButton.style.marginTop = "12px";
   downloadButton.addEventListener("click", downloadZip);
 
   fileList.appendChild(downloadButton);
 }
 
+/* FILE MANAGER */
+
+function displayFileManager() {
+  const list = $("fileManagerList");
+  if (!list) return;
+
+  list.innerHTML = "";
+
+  const paths = Object.keys(projectZip.files).sort();
+
+  if (!paths.length) {
+    list.textContent = "No files or folders.";
+    return;
+  }
+
+  paths.forEach(path => {
+    const file = projectZip.files[path];
+
+    const row = document.createElement("div");
+
+    row.style.cssText = `
+      padding:10px;
+      margin:5px 0;
+      border:1px solid #ddd;
+      border-radius:7px;
+      display:flex;
+      gap:8px;
+      align-items:center;
+      overflow-wrap:anywhere;
+      cursor:pointer;
+    `;
+
+    const name = document.createElement("span");
+
+    name.textContent = file.dir
+      ? "📁 " + path
+      : "📄 " + path;
+
+    row.appendChild(name);
+
+    if (!file.dir) {
+      row.addEventListener("click", () => openFile(path));
+    }
+
+    list.appendChild(row);
+  });
+}
+
+function getNewPath(message, defaultValue = "") {
+  const value = prompt(message, defaultValue);
+
+  if (!value || !value.trim()) return null;
+
+  return value.trim().replace(/^\/+|\/+$/g, "");
+}
+
+function newFile() {
+  if (!projectZip) {
+    showMessage("Upload a ZIP file first.");
+    return;
+  }
+
+  const path = getNewPath(
+    "Enter new file path (example: css/style.css)"
+  );
+
+  if (!path) return;
+
+  if (projectZip.files[path]) {
+    showMessage("This file or folder already exists.");
+    return;
+  }
+
+  projectZip.file(path, "");
+
+  refreshFileManager();
+
+  openFile(path);
+}
+
+function newFolder() {
+  if (!projectZip) {
+    showMessage("Upload a ZIP file first.");
+    return;
+  }
+
+  const path = getNewPath(
+    "Enter folder name (example: images)"
+  );
+
+  if (!path) return;
+
+  if (projectZip.files[path + "/"]) {
+    showMessage("Folder already exists.");
+    return;
+  }
+
+  projectZip.folder(path);
+
+  refreshFileManager();
+
+  showMessage("Folder created. Remember to Save Changes.");
+}
+
+async function renameFile() {
+  if (!projectZip || !selectedFile) {
+    showMessage("Open a file first.");
+    return;
+  }
+
+  const oldPath = selectedFile;
+
+  const newPath = getNewPath(
+    "Enter new file path:",
+    oldPath
+  );
+
+  if (!newPath || newPath === oldPath) return;
+
+  if (projectZip.files[newPath]) {
+    showMessage("A file or folder with this name already exists.");
+    return;
+  }
+
+  const file = projectZip.file(oldPath);
+
+  if (!file) return;
+
+  const content = await file.async("uint8array");
+
+  projectZip.file(newPath, content, {
+    binary: true
+  });
+
+  projectZip.remove(oldPath);
+
+  selectedFile = null;
+
+  if (editor) editor.setValue("");
+
+  if ($("editorFileName"))
+    $("editorFileName").textContent = "Select a file to edit";
+
+  refreshFileManager();
+
+  showMessage("File renamed. Remember to Save Changes.");
+}
+
+function deleteFile() {
+  if (!projectZip || !selectedFile) {
+    showMessage("Open a file first.");
+    return;
+  }
+
+  if (!confirm("Delete " + selectedFile + "?")) return;
+
+  projectZip.remove(selectedFile);
+
+  selectedFile = null;
+
+  if (editor) editor.setValue("");
+
+  if ($("editorFileName"))
+    $("editorFileName").textContent = "Select a file to edit";
+
+  refreshFileManager();
+
+  showMessage("File deleted. Remember to Save Changes.");
+}
+
+function refreshFileManager() {
+  zipFiles = {};
+
+  for (const [path, file] of Object.entries(projectZip.files)) {
+    if (!file.dir) zipFiles[path] = file;
+  }
+
+  displayFileList();
+  displayFileManager();
+}
+
+/* OPEN FILE */
+
 async function openFile(path) {
+  if (!projectZip || !projectZip.files[path]) return;
+
   const extension = path.split(".").pop().toLowerCase();
-  const editable = ["html", "htm", "css", "js", "json", "txt"];
+
+  const editable = [
+    "html", "htm", "css", "js", "json", "txt"
+  ];
 
   if (editable.includes(extension)) {
     initializeEditor();
 
     if (!editor) return;
 
-    try {
-      const content = await zipFiles[path].async("text");
+    const content = await projectZip
+      .file(path)
+      .async("text");
 
-      selectedFile = path;
+    selectedFile = path;
 
-      editor.setOption("mode", getEditorMode(path));
-      editor.setValue(content);
+    editor.setOption("mode", getEditorMode(path));
+    editor.setValue(content);
 
-      if ($("editorFileName"))
-        $("editorFileName").textContent = path;
-
-      $("saveCodeBtn")?.scrollIntoView({
-        behavior: "smooth",
-        block: "center"
-      });
-
-    } catch (error) {
-      showMessage("Could not load file: " + error.message);
-    }
+    if ($("editorFileName"))
+      $("editorFileName").textContent = path;
 
     return;
   }
 
   const url = await getBlobUrl(path);
 
-  if (!url) {
-    showMessage("File could not be opened.");
-    return;
-  }
-
-  window.open(url, "_blank");
+  if (url) window.open(url, "_blank");
 }
 
+/* FILE PREVIEW */
+
 function getMimeType(path) {
-  const extension = path.split(".").pop().toLowerCase();
+  const ext = path.split(".").pop().toLowerCase();
 
   const types = {
     html: "text/html",
@@ -282,16 +459,16 @@ function getMimeType(path) {
     pdf: "application/pdf"
   };
 
-  return types[extension] || "application/octet-stream";
+  return types[ext] || "application/octet-stream";
 }
 
 async function getBlobUrl(path) {
   if (blobUrls[path]) return blobUrls[path];
 
-  const file = zipFiles[path];
+  const file = projectZip?.file(path);
   if (!file) return null;
 
-  const content = await file.async("blob");
+  const content = await file.async("uint8array");
 
   const blob = new Blob([content], {
     type: getMimeType(path)
@@ -319,10 +496,10 @@ function resolvePath(base, relative) {
 }
 
 async function previewHTML(path) {
-  const file = zipFiles[path];
+  const file = projectZip?.file(path);
   if (!file) return;
 
-  let html = await file.async("text");
+  const html = await file.async("text");
 
   const parser = new DOMParser();
   const doc = parser.parseFromString(html, "text/html");
@@ -348,22 +525,11 @@ async function previewHTML(path) {
     }
   }
 
-  let frame = $("previewFrame");
+  const frame = $("previewFrame");
 
   if (!frame) {
-    const container = document.createElement("div");
-    container.style.cssText = "margin-top:20px;";
-
-    const title = document.createElement("h3");
-    title.textContent = "Live Preview";
-
-    frame = document.createElement("iframe");
-    frame.id = "previewFrame";
-
-    container.append(title, frame);
-
-    if ($("fileList")) $("fileList").after(container);
-    else document.body.appendChild(container);
+    showMessage("Preview frame not found.");
+    return;
   }
 
   frame.style.cssText = `
@@ -378,37 +544,40 @@ async function previewHTML(path) {
   frame.srcdoc = doc.documentElement.outerHTML;
 }
 
-async function saveCode() {
-  if (!editor || !selectedFile) {
-    showMessage("Please open a code file first.");
+function previewProject() {
+  const htmlFile = Object.keys(zipFiles).find(path =>
+    /(^|\/)index\.html?$/i.test(path)
+  );
+
+  if (!htmlFile) {
+    showMessage("No index.html file found inside ZIP.");
     return;
   }
 
+  previewHTML(htmlFile);
+}
+
+/* SAVE CHANGES */
+
+async function saveCode() {
+  if (!projectZip || !currentProject) {
+    showMessage("No project is loaded.");
+    return;
+  }
+
+  if (editor && selectedFile) {
+    projectZip.file(selectedFile, editor.getValue());
+  }
+
   const button = $("saveCodeBtn");
+
   if (button) {
     button.disabled = true;
     button.textContent = "Saving...";
   }
 
   try {
-    const oldFile = zipFiles[selectedFile];
-    const originalZip = await JSZip.loadAsync(
-      await oldFile.internalStream("uint8array").accumulate()
-    ).catch(() => null);
-
-    const content = editor.getValue();
-
-    const zip = new JSZip();
-
-    for (const [path, file] of Object.entries(zipFiles)) {
-      if (path === selectedFile) {
-        zip.file(path, content);
-      } else {
-        zip.file(path, await file.async("uint8array"));
-      }
-    }
-
-    const newBlob = await zip.generateAsync({
+    const newBlob = await projectZip.generateAsync({
       type: "blob",
       compression: "DEFLATE"
     });
@@ -446,20 +615,25 @@ async function saveCode() {
     currentProject = data;
 
     if (oldPath) {
-      await db.storage.from("project-files").remove([oldPath]);
+      const { error: removeError } = await db.storage
+        .from("project-files")
+        .remove([oldPath]);
+
+      if (removeError) {
+        console.error("Old ZIP cleanup failed:", removeError);
+      }
     }
 
-    clearBlobUrls();
+    selectedFile = null;
+
     await extractZip();
 
-    selectedFile = null;
+    if (editor) editor.setValue("");
 
     if ($("editorFileName"))
       $("editorFileName").textContent = "Select a file to edit";
 
-    if (editor) editor.setValue("");
-
-    showMessage("Changes saved successfully!");
+    showMessage("Project changes saved successfully!");
 
   } catch (error) {
     showMessage("Save failed: " + error.message);
@@ -470,6 +644,8 @@ async function saveCode() {
     }
   }
 }
+
+/* ZIP UPLOAD */
 
 async function uploadZip() {
   const input = $("zipInput");
@@ -522,18 +698,19 @@ async function uploadZip() {
 
   currentProject = data;
 
-  if (oldPath) await db.storage.from("project-files").remove([oldPath]);
-
-  clearBlobUrls();
-  zipFiles = {};
-  selectedFile = null;
+  if (oldPath) {
+    await db.storage.from("project-files").remove([oldPath]);
+  }
 
   input.value = "";
+  selectedFile = null;
 
   await extractZip();
 
-  showMessage("ZIP uploaded and extracted successfully!");
+  showMessage("ZIP uploaded successfully!");
 }
+
+/* DOWNLOAD ZIP */
 
 async function downloadZip() {
   if (!currentProject.file_path) return;
@@ -553,8 +730,13 @@ async function downloadZip() {
   link.click();
 }
 
+/* RENAME PROJECT */
+
 async function renameProject() {
-  const newName = prompt("Enter new project name:", currentProject.title);
+  const newName = prompt(
+    "Enter new project name:",
+    currentProject.title
+  );
 
   if (!newName || !newName.trim()) return;
 
@@ -576,6 +758,8 @@ async function renameProject() {
 
   showMessage("Project renamed successfully!");
 }
+
+/* DELETE PROJECT */
 
 async function deleteProject() {
   if (!confirm("Are you sure you want to delete this project?")) return;
@@ -608,18 +792,7 @@ async function deleteProject() {
   location.href = "index.html";
 }
 
-function previewProject() {
-  const htmlFile = Object.keys(zipFiles).find(path =>
-    /(^|\/)index\.html?$/i.test(path)
-  );
-
-  if (!htmlFile) {
-    showMessage("No index.html file found inside ZIP.");
-    return;
-  }
-
-  previewHTML(htmlFile);
-}
+/* INITIALIZE */
 
 async function initializeProject() {
   const loggedIn = await checkLogin();
@@ -628,6 +801,11 @@ async function initializeProject() {
   await loadProject();
 
   $("saveCodeBtn")?.addEventListener("click", saveCode);
+
+  $("newFileBtn")?.addEventListener("click", newFile);
+  $("newFolderBtn")?.addEventListener("click", newFolder);
+  $("renameFileBtn")?.addEventListener("click", renameFile);
+  $("deleteFileBtn")?.addEventListener("click", deleteFile);
 
   $("uploadBtn")?.addEventListener("click", () => {
     $("zipInput")?.click();
