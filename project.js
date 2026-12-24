@@ -222,7 +222,7 @@ function displayFileList() {
 
 function displayFileManager() {
   const list = $("fileManagerList");
-  if (!list) return;
+  if (!list || !projectZip) return;
 
   list.innerHTML = "";
 
@@ -271,10 +271,22 @@ function getNewPath(message, defaultValue = "") {
 
   if (!value || !value.trim()) return null;
 
-  return value.trim().replace(/^\/+|\/+$/g, "");
+  const path = value.trim().replace(/^\/+|\/+$/g, "");
+
+  if (
+    path.includes("\\") ||
+    path.split("/").some(part => part === "..")
+  ) {
+    showMessage("Invalid file path.");
+    return null;
+  }
+
+  return path;
 }
 
-function newFile() {
+/* CREATE NEW FILE - AUTO OPEN EDITOR */
+
+async function newFile() {
   if (!projectZip) {
     showMessage("Upload a ZIP file first.");
     return;
@@ -286,17 +298,48 @@ function newFile() {
 
   if (!path) return;
 
-  if (projectZip.files[path]) {
+  if (projectZip.files[path] || projectZip.files[path + "/"]) {
     showMessage("This file or folder already exists.");
     return;
   }
 
-  projectZip.file(path, "");
+  try {
+    projectZip.file(path, "");
 
-  refreshFileManager();
+    refreshFileManager();
 
-  openFile(path);
+    // Open new file directly
+    await openFile(path);
+
+    // Focus and refresh editor
+    if (editor) {
+      editor.refresh();
+      editor.focus();
+    }
+
+    // Scroll to editor
+    const editorSection =
+      $("codeEditor")?.closest(".editor-section") ||
+      $("codeEditor");
+
+    if (editorSection) {
+      editorSection.scrollIntoView({
+        behavior: "smooth",
+        block: "center"
+      });
+    }
+
+    if ($("fileManagerStatus")) {
+      $("fileManagerStatus").textContent =
+        "New file created: " + path;
+    }
+
+  } catch (error) {
+    showMessage("Could not create file: " + error.message);
+  }
 }
+
+/* CREATE NEW FOLDER */
 
 function newFolder() {
   if (!projectZip) {
@@ -310,7 +353,7 @@ function newFolder() {
 
   if (!path) return;
 
-  if (projectZip.files[path + "/"]) {
+  if (projectZip.files[path + "/"] || projectZip.files[path]) {
     showMessage("Folder already exists.");
     return;
   }
@@ -321,6 +364,8 @@ function newFolder() {
 
   showMessage("Folder created. Remember to Save Changes.");
 }
+
+/* RENAME FILE */
 
 async function renameFile() {
   if (!projectZip || !selectedFile) {
@@ -337,7 +382,7 @@ async function renameFile() {
 
   if (!newPath || newPath === oldPath) return;
 
-  if (projectZip.files[newPath]) {
+  if (projectZip.files[newPath] || projectZip.files[newPath + "/"]) {
     showMessage("A file or folder with this name already exists.");
     return;
   }
@@ -366,6 +411,8 @@ async function renameFile() {
   showMessage("File renamed. Remember to Save Changes.");
 }
 
+/* DELETE FILE */
+
 function deleteFile() {
   if (!projectZip || !selectedFile) {
     showMessage("Open a file first.");
@@ -389,6 +436,8 @@ function deleteFile() {
 }
 
 function refreshFileManager() {
+  if (!projectZip) return;
+
   zipFiles = {};
 
   for (const [path, file] of Object.entries(projectZip.files)) {
@@ -423,6 +472,7 @@ async function openFile(path) {
 
     editor.setOption("mode", getEditorMode(path));
     editor.setValue(content);
+    editor.refresh();
 
     if ($("editorFileName"))
       $("editorFileName").textContent = path;
@@ -795,34 +845,33 @@ async function deleteProject() {
 /* INITIALIZE */
 
 async function initializeProject() {
-// Attach button events first
-$("saveCodeBtn")?.addEventListener("click", saveCode);
+  $("saveCodeBtn")?.addEventListener("click", saveCode);
 
-$("newFileBtn")?.addEventListener("click", newFile);
-$("newFolderBtn")?.addEventListener("click", newFolder);
-$("renameFileBtn")?.addEventListener("click", renameFile);
-$("deleteFileBtn")?.addEventListener("click", deleteFile);
+  $("newFileBtn")?.addEventListener("click", newFile);
+  $("newFolderBtn")?.addEventListener("click", newFolder);
+  $("renameFileBtn")?.addEventListener("click", renameFile);
+  $("deleteFileBtn")?.addEventListener("click", deleteFile);
 
-$("uploadBtn")?.addEventListener("click", () => {
-$("zipInput")?.click();
-});
+  $("uploadBtn")?.addEventListener("click", () => {
+    $("zipInput")?.click();
+  });
 
-$("zipInput")?.addEventListener("change", uploadZip);
-$("renameBtn")?.addEventListener("click", renameProject);
-$("deleteBtn")?.addEventListener("click", deleteProject);
-$("previewBtn")?.addEventListener("click", previewProject);
+  $("zipInput")?.addEventListener("change", uploadZip);
+  $("renameBtn")?.addEventListener("click", renameProject);
+  $("deleteBtn")?.addEventListener("click", deleteProject);
+  $("previewBtn")?.addEventListener("click", previewProject);
 
-// Check login and load project
-const loggedIn = await checkLogin();
-if (!loggedIn) return;
+  const loggedIn = await checkLogin();
 
-await loadProject();
+  if (!loggedIn) return;
+
+  await loadProject();
 }
 
 window.addEventListener("beforeunload", clearBlobUrls);
 
 if (document.readyState === "loading") {
-document.addEventListener("DOMContentLoaded", initializeProject);
+  document.addEventListener("DOMContentLoaded", initializeProject);
 } else {
-initializeProject();
+  initializeProject();
 }
