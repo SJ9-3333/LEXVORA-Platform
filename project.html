@@ -226,7 +226,26 @@
         accept=".zip,application/zip"
         hidden
       >
+<!-- LEXVORA File Manager --><section class="editor-section" id="fileManager">  <h2>📁 File Manager</h2>  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:15px;"><button id="newFileBtn" type="button">
+  + New File
+</button>
 
+<button id="newFolderBtn" type="button">
+  + New Folder
+</button>
+
+<button id="renameFileBtn" type="button">
+  ✏️ Rename File
+</button>
+
+<button id="deleteFileBtn" type="button">
+  🗑️ Delete File
+</button>
+
+  </div>  <div id="fileManagerStatus"
+       style="padding:10px;background:#f1f5f9;border-radius:7px;margin-bottom:12px;">
+    Select a file to manage.
+  </div>  <div id="fileManagerList"></div></section>
       <div id="fileList">
         No ZIP file uploaded yet.
       </div>
