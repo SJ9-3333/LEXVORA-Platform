@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Contact Us</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:#080d1e;
+  color:#fff;
+}
+header{
+  padding:20px;
+  background:#101832;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+}
+header h2{margin:0;color:#168cff}
+nav a{
+  color:white;
+  text-decoration:none;
+  margin:8px;
+}
+.container{
+  max-width:650px;
+  margin:50px auto;
+  padding:30px;
+  background:#101832;
+  border:1px solid #26345f;
+  border-radius:15px;
+}
+h1{text-align:center;color:#168cff}
+p{text-align:center;color:#aab6d8}
+input,textarea{
+  width:100%;
+  padding:14px;
+  margin:10px 0;
+  background:#080d1e;
+  color:white;
+  border:1px solid #26345f;
+  border-radius:8px;
+  font-size:16px;
+}
+textarea{height:140px;resize:vertical}
+button{
+  width:100%;
+  padding:15px;
+  border:0;
+  border-radius:8px;
+  background:#7138ff;
+  color:white;
+  font-size:17px;
+  cursor:pointer;
+}
+button:disabled{opacity:.6}
+#status{
+  margin-top:15px;
+  text-align:center;
+  color:#13d6a0;
+}
+footer{
+  text-align:center;
+  padding:25px;
+  color:#aab6d8;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h2>LEXVORA</h2>
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="about.html">About</a>
+    <a href="contact.html">Contact</a>
+  </nav>
+</header>
+
+<div class="container">
+
+<h1>Contact Us</h1>
+<p>Have a question? Send us a message.</p>
+
+<form id="contactForm">
+
+<input type="text" id="name"
+placeholder="Your Name" required>
+
+<input type="email" id="email"
+placeholder="Your Email" required>
+
+<input type="text" id="subject"
+placeholder="Subject" required>
+
+<textarea id="message"
+placeholder="Your Message" required></textarea>
+
+<button type="submit" id="submitBtn">
+Send Message
+</button>
+
+<div id="status"></div>
+
+</form>
+</div>
+
+<footer>
+© 2026 LEXVORA Platform. All Rights Reserved.
+</footer>
+
+<script>
+const SUPABASE_URL = "YOUR_SUPABASE_URL";
+const SUPABASE_KEY = "YOUR_SUPABASE_PUBLISHABLE_KEY";
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+const form = document.getElementById("contactForm");
+const statusBox = document.getElementById("status");
+const submitBtn = document.getElementById("submitBtn");
+
+form.addEventListener("submit", async function(e){
+
+  e.preventDefault();
+
+  submitBtn.disabled = true;
+  submitBtn.textContent = "Sending...";
+  statusBox.textContent = "";
+
+  const data = {
+    name: document.getElementById("name").value.trim(),
+    email: document.getElementById("email").value.trim(),
+    subject: document.getElementById("subject").value.trim(),
+    message: document.getElementById("message").value.trim()
+  };
+
+  try {
+
+    const { error } = await db
+      .from("contact_messages")
+      .insert([data]);
+
+    if(error) throw error;
+
+    statusBox.textContent =
+      "Thank you! Your message has been sent successfully.";
+
+    form.reset();
+
+  } catch(error) {
+
+    statusBox.textContent =
+      "Error: " + error.message;
+
+    statusBox.style.color = "#ff7777";
+
+  } finally {
+
+    submitBtn.disabled = false;
+    submitBtn.textContent = "Send Message";
+
+  }
+
+});
+</script>
+
+</body>
+</html>
