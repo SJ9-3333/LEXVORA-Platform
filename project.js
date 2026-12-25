@@ -311,10 +311,10 @@ const value = prompt(message, defaultValue);
 
 if (!value || !value.trim()) return null;
 
-const path = value.trim().replace(/^/+|/+$/g, "");
+const path = value.trim().replace(/^\/+|\/+$/g, "");
 
 if (
-path.includes("\") ||
+  path.includes("\\") ||
 path.split("/").some(part =>
 !part || part === ".." || part === "."
 )
