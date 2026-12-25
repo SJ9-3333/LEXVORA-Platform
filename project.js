@@ -389,11 +389,12 @@ async function extractZip() {
 
 function renderFileList() {
   const list = getElement(
-    "fileList",
-    "filesList",
-    "fileManager",
-    "fileTree"
-  );
+  "fileList",
+  "fileManagerList",
+  "filesList",
+  "fileManager",
+  "fileTree"
+);
 
   if (!list) return;
 
