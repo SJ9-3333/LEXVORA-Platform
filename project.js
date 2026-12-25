@@ -833,7 +833,7 @@ return;
 }
 
 const uploadPath =
-"${currentUser.id}/${projectId}/${Date.now()}-${file.name}";
+`${currentUser.id}/${projectId}/${Date.now()}-${file.name}`;
 
 const { error: uploadError } = await db.storage
 .from("project-files")
