@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Settings - LEXVORA Platform</title>
+
+<style>
+:root {
+    --bg:#080d1e;
+    --panel:#101832;
+    --panel2:#131d3b;
+    --line:#26345f;
+    --text:#f5f7ff;
+    --muted:#aab6d8;
+    --purple:#7138ff;
+    --blue:#168cff;
+    --green:#13d6a0;
+}
+
+* {
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body {
+    font-family:Arial,sans-serif;
+    background:var(--bg);
+    color:var(--text);
+}
+
+header {
+    padding:20px 6%;
+    border-bottom:1px solid var(--line);
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+.logo {
+    font-size:23px;
+    font-weight:bold;
+}
+
+.logo span {
+    color:var(--purple);
+}
+
+header a {
+    color:var(--muted);
+    text-decoration:none;
+}
+
+.container {
+    max-width:950px;
+    margin:40px auto;
+    padding:20px;
+}
+
+h1 {
+    font-size:30px;
+    margin-bottom:10px;
+}
+
+.subtitle {
+    color:var(--muted);
+    margin-bottom:30px;
+    line-height:1.6;
+}
+
+.settings-grid {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:20px;
+}
+
+.card {
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:15px;
+    padding:25px;
+}
+
+.card h2 {
+    font-size:19px;
+    margin-bottom:12px;
+}
+
+.card p {
+    color:var(--muted);
+    font-size:14px;
+    line-height:1.6;
+    margin-bottom:20px;
+}
+
+.setting-item {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:16px 0;
+    border-bottom:1px solid var(--line);
+    gap:12px;
+}
+
+.setting-item:last-child {
+    border-bottom:none;
+}
+
+.setting-info h3 {
+    font-size:15px;
+    margin-bottom:5px;
+}
+
+.setting-info span {
+    color:var(--muted);
+    font-size:12px;
+}
+
+.btn {
+    padding:10px 16px;
+    background:linear-gradient(90deg,var(--purple),var(--blue));
+    color:white;
+    text-decoration:none;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+    font-size:13px;
+    white-space:nowrap;
+}
+
+.btn.secondary {
+    background:var(--panel2);
+    border:1px solid var(--line);
+}
+
+.danger {
+    border-color:#713434;
+}
+
+.danger .btn {
+    background:#a83232;
+}
+
+.coming {
+    font-size:11px;
+    color:#ffbd59;
+    display:block;
+    margin-top:5px;
+}
+
+footer {
+    text-align:center;
+    padding:25px;
+    border-top:1px solid var(--line);
+    color:var(--muted);
+    margin-top:50px;
+    font-size:13px;
+}
+
+@media(max-width:650px) {
+    .settings-grid {
+        grid-template-columns:1fr;
+    }
+
+    header {
+        padding:18px;
+    }
+
+    h1 {
+        font-size:25px;
+    }
+
+    .setting-item {
+        align-items:flex-start;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">LEXVORA <span>Platform</span></div>
+    <a href="index.html">← Dashboard</a>
+</header>
+
+<div class="container">
+
+    <h1>⚙️ Settings</h1>
+
+    <p class="subtitle">
+        Manage your account preferences, security and platform settings.
+    </p>
+
+    <div class="settings-grid">
+
+        <!-- ACCOUNT SETTINGS -->
+        <div class="card">
+
+            <h2>👤 Account Settings</h2>
+
+            <p>Manage your personal account information.</p>
+
+            <div class="setting-item">
+                <div class="setting-info">
+                    <h3>Personal Information</h3>
+                    <span>Name and username</span>
+                </div>
+                <a href="account.html" class="btn">Manage</a>
+            </div>
+
+            <div class="setting-item">
+                <div class="setting-info">
+                    <h3>Email Address</h3>
+                    <span>Manage your email</span>
+                </div>
+                <button class="btn secondary" disabled>Coming Soon</button>
+            </div>
+
+            <div class="setting-item">
+                <div class="setting-info">
+                    <h3>Password</h3>
+                    <span>Change account password</span>
+                </div>
+                <button class="btn secondary" disabled>Coming Soon</button>
+            </div>
+
+        </div>
+
+        <!-- PREFERENCES -->
+        <div class="card">
+
+            <h2>🎨 Preferences</h2>
+
+            <p>Customize your LEXVORA experience.</p>
+
+            <div class="setting-item">
+                <div class="setting-info">
+                    <h3>Appearance</h3>
+                    <span>Dark dashboard theme</span>
+                </div>
+                <span class="coming">Default Theme</span>
+            </div>
+
+            <div class="setting-item">
+                <div class="setting-info">
+                    <h3>Language</h3>
+                    <span>Platform language</span>
+                </div>
+                <span class="coming">English</span>
+            </div>
+
+            <div class="setting-item">
+                <div class="setting-info">
+                    <h3>Notifications</h3>
+                    <span>Account notifications</span>
+                </div>
+                <span class="coming">Coming Soon</span>
+            </div>
+
+        </div>
+
+        <!-- SECURITY -->
+        <div class="card">
+
+            <h2>🔐 Security</h2>
+
+            <p>Keep your account secure.</p>
+
+            <div class="setting-item">
+                <div class="setting-info">
+                    <h3>Login Security</h3>
+                    <span>Account authentication</span>
+                </div>
+                <span class="coming">Active</span>
+            </div>
+
+            <div class="setting-item">
+                <div class="setting-info">
+                    <h3>Two-Factor Authentication</h3>
+                    <span>Extra account protection</span>
+                </div>
+                <span class="coming">Coming Soon</span>
+            </div>
+
+        </div>
+
+        <!-- SUPPORT -->
+        <div class="card">
+
+            <h2>☏ Help & Support</h2>
+
+            <p>Need help with your account or projects?</p>
+
+            <div class="setting-item">
+                <div class="setting-info">
+                    <h3>Help Center</h3>
+                    <span>Find answers to questions</span>
+                </div>
+                <a href="help.html" class="btn">Open</a>
+            </div>
+
+            <div class="setting-item">
+                <div class="setting-info">
+                    <h3>Contact Support</h3>
+                    <span>Get help from our team</span>
+                </div>
+                <a href="contact.html" class="btn">Contact</a>
+            </div>
+
+        </div>
+
+        <!-- PLAN -->
+        <div class="card">
+
+            <h2>💎 Subscription</h2>
+
+            <p>View available plans and upgrade your account.</p>
+
+            <div class="setting-item">
+                <div class="setting-info">
+                    <h3>Current Plan</h3>
+                    <span>Manage your subscription</span>
+                </div>
+                <a href="pricing.html" class="btn">View Plans</a>
+            </div>
+
+        </div>
+
+        <!-- DANGER ZONE -->
+        <div class="card danger">
+
+            <h2>⚠️ Danger Zone</h2>
+
+            <p>
+                Account deletion and permanent data removal.
+            </p>
+
+            <div class="setting-item">
+                <div class="setting-info">
+                    <h3>Delete Account</h3>
+                    <span>Permanent account deletion</span>
+                </div>
+                <button class="btn" disabled>Coming Soon</button>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<footer>
+    © 2026 LEXVORA Platform. All Rights Reserved.
+</footer>
+
+</body>
+</html>
