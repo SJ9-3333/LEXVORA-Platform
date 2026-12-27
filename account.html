@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Account - LEXVORA Platform</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root {
+    --bg:#080d1e;
+    --panel:#101832;
+    --panel2:#131d3b;
+    --line:#26345f;
+    --text:#f5f7ff;
+    --muted:#aab6d8;
+    --purple:#7138ff;
+    --blue:#168cff;
+    --green:#13d6a0;
+}
+
+* {
+    box-sizing:border-box;
+    margin:0;
+    padding:0;
+}
+
+body {
+    background:var(--bg);
+    color:var(--text);
+    font-family:Arial,sans-serif;
+    padding:20px;
+}
+
+.container {
+    max-width:850px;
+    margin:30px auto;
+}
+
+.topbar {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:12px;
+    margin-bottom:25px;
+    flex-wrap:wrap;
+}
+
+.logo {
+    font-size:22px;
+    font-weight:bold;
+}
+
+.logo span {
+    color:var(--purple);
+}
+
+.back {
+    background:var(--panel2);
+    border:1px solid var(--line);
+    color:white;
+    padding:10px 16px;
+    border-radius:8px;
+    text-decoration:none;
+}
+
+.heading {
+    margin-bottom:22px;
+}
+
+.heading h1 {
+    font-size:28px;
+    margin-bottom:8px;
+}
+
+.heading p {
+    color:var(--muted);
+    font-size:14px;
+}
+
+.card {
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:15px;
+    padding:25px;
+    margin-bottom:20px;
+}
+
+.profile {
+    display:flex;
+    align-items:center;
+    gap:18px;
+    margin-bottom:25px;
+}
+
+.avatar {
+    width:75px;
+    height:75px;
+    border-radius:50%;
+    background:linear-gradient(135deg,var(--purple),var(--blue));
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-size:30px;
+    font-weight:bold;
+}
+
+.profile h2 {
+    font-size:20px;
+    margin-bottom:6px;
+}
+
+.profile p {
+    color:var(--muted);
+    font-size:13px;
+    word-break:break-all;
+}
+
+label {
+    display:block;
+    margin:18px 0 8px;
+    font-size:14px;
+    color:var(--muted);
+}
+
+input {
+    width:100%;
+    padding:13px;
+    border-radius:8px;
+    border:1px solid var(--line);
+    background:var(--panel2);
+    color:white;
+    outline:none;
+    font-size:15px;
+}
+
+input:focus {
+    border-color:var(--purple);
+}
+
+input:disabled {
+    opacity:.65;
+    cursor:not-allowed;
+}
+
+button {
+    border:none;
+    padding:13px 20px;
+    border-radius:8px;
+    background:linear-gradient(90deg,var(--purple),var(--blue));
+    color:white;
+    font-weight:bold;
+    cursor:pointer;
+    margin-top:20px;
+}
+
+button:disabled {
+    opacity:.6;
+    cursor:not-allowed;
+}
+
+.status {
+    margin-top:15px;
+    font-size:14px;
+    color:var(--green);
+    line-height:1.5;
+}
+
+.info {
+    color:var(--muted);
+    font-size:13px;
+    line-height:1.6;
+}
+
+.section-title {
+    font-size:19px;
+    margin-bottom:8px;
+}
+
+@media(max-width:600px) {
+    body {padding:12px;}
+    .container {margin:15px auto;}
+    .card {padding:18px;}
+    .heading h1 {font-size:24px;}
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="topbar">
+        <div class="logo">LEXVORA <span>Platform</span></div>
+        <a class="back" href="index.html">← Dashboard</a>
+    </div>
+
+    <div class="heading">
+        <h1>My Account</h1>
+        <p>Manage your personal profile and account information.</p>
+    </div>
+
+    <div class="card">
+
+        <div class="profile">
+            <div class="avatar" id="avatar">U</div>
+            <div>
+                <h2 id="displayName">Loading...</h2>
+                <p id="displayEmail">Loading account...</p>
+            </div>
+        </div>
+
+        <h3 class="section-title">Personal Information</h3>
+        <p class="info">Update your LEXVORA Platform profile details.</p>
+
+        <form id="accountForm">
+
+            <label for="fullName">Full Name</label>
+            <input
+                type="text"
+                id="fullName"
+                placeholder="Enter your full name"
+                required
+            >
+
+            <label for="username">Username</label>
+            <input
+                type="text"
+                id="username"
+                placeholder="Enter your username"
+                required
+                minlength="3"
+            >
+
+            <label for="email">Email Address</label>
+            <input
+                type="email"
+                id="email"
+                disabled
+            >
+
+            <button type="submit" id="saveBtn">
+                Save Changes
+            </button>
+
+            <div class="status" id="status"></div>
+
+        </form>
+
+    </div>
+
+    <div class="card">
+        <h3 class="section-title">Account Security</h3>
+        <p class="info">
+            Your email address is connected to your login account.
+            Email and password management will be added later.
+        </p>
+    </div>
+
+</div>
+
+<script>
+/* SUPABASE CONFIGURATION
+   Yahan index.html wale same URL aur Publishable Key paste karo.
+*/
+
+const SUPABASE_URL = "PASTE_YOUR_SUPABASE_URL";
+const SUPABASE_KEY = "PASTE_YOUR_SUPABASE_PUBLISHABLE_KEY";
+
+const db = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+let currentUser = null;
+
+async function loadAccount() {
+
+    const status = document.getElementById("status");
+
+    const { data, error } = await db.auth.getUser();
+
+    if (error || !data.user) {
+        window.location.href = "auth.html";
+        return;
+    }
+
+    currentUser = data.user;
+
+    const { data: profile, error: profileError } = await db
+        .from("profiles")
+        .select("full_name, username")
+        .eq("id", currentUser.id)
+        .maybeSingle();
+
+    if (profileError) {
+        status.textContent = "Profile loading error: " + profileError.message;
+        return;
+    }
+
+    const fullName =
+        profile?.full_name ||
+        currentUser.user_metadata?.full_name ||
+        currentUser.email.split("@")[0];
+
+    const username =
+        profile?.username ||
+        currentUser.user_metadata?.username ||
+        "";
+
+    document.getElementById("fullName").value = fullName;
+    document.getElementById("username").value = username;
+    document.getElementById("email").value = currentUser.email;
+
+    document.getElementById("displayName").textContent = fullName;
+    document.getElementById("displayEmail").textContent = currentUser.email;
+
+    document.getElementById("avatar").textContent =
+        fullName.charAt(0).toUpperCase();
+}
+
+document.getElementById("accountForm").addEventListener("submit", async function(e) {
+
+    e.preventDefault();
+
+    if (!currentUser) return;
+
+    const fullName = document.getElementById("fullName").value.trim();
+    const username = document.getElementById("username").value.trim();
+
+    const status = document.getElementById("status");
+    const saveBtn = document.getElementById("saveBtn");
+
+    if (!fullName || username.length < 3) {
+        status.textContent = "Please enter a valid name and username.";
+        return;
+    }
+
+    saveBtn.disabled = true;
+    saveBtn.textContent = "Saving...";
+    status.textContent = "";
+
+    try {
+
+        const { error: authError } = await db.auth.updateUser({
+            data: {
+                full_name: fullName,
+                username: username
+            }
+        });
+
+        if (authError) throw authError;
+
+        const { error: profileError } = await db
+            .from("profiles")
+            .upsert({
+                id: currentUser.id,
+                full_name: fullName,
+                username: username
+            });
+
+        if (profileError) throw profileError;
+
+        document.getElementById("displayName").textContent = fullName;
+        document.getElementById("avatar").textContent =
+            fullName.charAt(0).toUpperCase();
+
+        status.textContent = "✓ Profile updated successfully!";
+
+    } catch (error) {
+
+        status.textContent = "Error: " + error.message;
+
+    }
+
+    saveBtn.disabled = false;
+    saveBtn.textContent = "Save Changes";
+
+});
+
+loadAccount();
+</script>
+
+</body>
+</html>
