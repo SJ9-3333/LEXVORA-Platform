@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>FAQ - LEXVORA Platform</title>
+<meta name="description" content="Frequently asked questions about LEXVORA Platform, accounts, projects, file management and pricing.">
+
+<style>
+:root {
+  --bg:#080d1e;
+  --panel:#101832;
+  --panel2:#131d3b;
+  --line:#26345f;
+  --text:#f5f7ff;
+  --muted:#aab6d8;
+  --purple:#7138ff;
+  --blue:#168cff;
+  --green:#13d6a0;
+}
+
+* {
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+}
+
+body {
+  font-family:Arial,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  line-height:1.7;
+}
+
+header {
+  background:var(--panel);
+  border-bottom:1px solid var(--line);
+  padding:18px 7%;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:15px;
+}
+
+.logo {
+  font-size:23px;
+  font-weight:bold;
+}
+
+.logo span {
+  color:var(--purple);
+}
+
+nav a {
+  color:var(--muted);
+  text-decoration:none;
+  margin-left:15px;
+  font-size:14px;
+}
+
+nav a:hover {
+  color:white;
+}
+
+.container {
+  max-width:900px;
+  margin:45px auto;
+  padding:0 20px;
+}
+
+.hero {
+  text-align:center;
+  padding:45px 20px;
+  background:linear-gradient(135deg,#131d3b,#20134a);
+  border:1px solid var(--line);
+  border-radius:16px;
+  margin-bottom:30px;
+}
+
+.hero h1 {
+  font-size:36px;
+  margin-bottom:10px;
+}
+
+.hero h1 span {
+  color:var(--purple);
+}
+
+.hero p {
+  color:var(--muted);
+}
+
+.faq-item {
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:12px;
+  margin-bottom:15px;
+  overflow:hidden;
+}
+
+.faq-item summary {
+  padding:19px 22px;
+  cursor:pointer;
+  font-size:16px;
+  font-weight:bold;
+  list-style:none;
+  display:flex;
+  justify-content:space-between;
+  gap:15px;
+}
+
+.faq-item summary::-webkit-details-marker {
+  display:none;
+}
+
+.faq-item summary::after {
+  content:"+";
+  color:var(--green);
+  font-size:22px;
+}
+
+.faq-item[open] summary::after {
+  content:"−";
+}
+
+.faq-answer {
+  padding:0 22px 20px;
+  color:var(--muted);
+  font-size:15px;
+}
+
+.contact-box {
+  text-align:center;
+  background:var(--panel2);
+  border:1px solid var(--line);
+  border-radius:15px;
+  padding:30px 20px;
+  margin-top:30px;
+}
+
+.button {
+  display:inline-block;
+  margin-top:18px;
+  padding:12px 25px;
+  border-radius:8px;
+  background:linear-gradient(90deg,var(--purple),var(--blue));
+  color:white;
+  text-decoration:none;
+  font-weight:bold;
+}
+
+footer {
+  text-align:center;
+  padding:25px 15px;
+  border-top:1px solid var(--line);
+  color:var(--muted);
+  font-size:13px;
+}
+
+footer a {
+  color:var(--muted);
+  text-decoration:none;
+  margin:0 7px;
+}
+
+@media(max-width:600px) {
+  header {
+    justify-content:center;
+  }
+
+  nav a {
+    margin:0 6px;
+  }
+
+  .hero h1 {
+    font-size:29px;
+  }
+
+  .faq-item summary {
+    font-size:14px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">LEXVORA <span>Platform</span></div>
+
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="about.html">About</a>
+    <a href="contact.html">Contact</a>
+  </nav>
+</header>
+
+<main class="container">
+
+<section class="hero">
+  <h1>Frequently Asked <span>Questions</span></h1>
+  <p>Find answers to common questions about LEXVORA Platform.</p>
+</section>
+
+<details class="faq-item">
+<summary>1. What is LEXVORA Platform?</summary>
+<div class="faq-answer">
+LEXVORA Platform is a workspace where users can upload,
+manage, edit and share their digital projects.
+</div>
+</details>
+
+<details class="faq-item">
+<summary>2. How can I create an account?</summary>
+<div class="faq-answer">
+Open the Signup page, enter your name and email address,
+create a password and complete email verification.
+</div>
+</details>
+
+<details class="faq-item">
+<summary>3. Is email verification required?</summary>
+<div class="faq-answer">
+Yes. You may need to verify your email address to activate
+and use your account.
+</div>
+</details>
+
+<details class="faq-item">
+<summary>4. How can I upload a project?</summary>
+<div class="faq-answer">
+Log in to your account, open the Upload Project section,
+enter project details and select your project ZIP file.
+</div>
+</details>
+
+<details class="faq-item">
+<summary>5. Can I edit project files?</summary>
+<div class="faq-answer">
+The Project Workspace is designed to let users create,
+edit, rename and delete supported project files.
+Available features depend on the current implementation.
+</div>
+</details>
+
+<details class="faq-item">
+<summary>6. Can I preview my project?</summary>
+<div class="faq-answer">
+Supported web projects can be opened in the project
+preview area. Some project types may not support live preview.
+</div>
+</details>
+
+<details class="faq-item">
+<summary>7. Can I share my projects?</summary>
+<div class="faq-answer">
+You can choose public visibility for projects where this
+feature is available. Public projects may be accessible
+to other visitors.
+</div>
+</details>
+
+<details class="faq-item">
+<summary>8. How long is the free access period?</summary>
+<div class="faq-answer">
+The planned pricing model provides an initial free access
+period of 30 days.
+</div>
+</details>
+
+<details class="faq-item">
+<summary>9. What happens after 30 free days?</summary>
+<div class="faq-answer">
+Continued access is planned at ₹99 for each additional
+30-day period. Payment features must be activated before
+paid access becomes available.
+</div>
+</details>
+
+<details class="faq-item">
+<summary>10. Can I delete my projects?</summary>
+<div class="faq-answer">
+Project owners can delete their own projects using the
+delete option when available. Make sure you have a backup
+before deleting anything.
+</div>
+</details>
+
+<details class="faq-item">
+<summary>11. Are my projects private?</summary>
+<div class="faq-answer">
+Project visibility depends on the privacy setting selected
+for each project. Avoid uploading confidential information
+to public projects.
+</div>
+</details>
+
+<details class="faq-item">
+<summary>12. How can I contact support?</summary>
+<div class="faq-answer">
+Visit our Contact page and submit your name, email,
+subject and message.
+</div>
+</details>
+
+<section class="contact-box">
+<h2>Still Have Questions?</h2>
+<p style="color:var(--muted);margin-top:8px;">
+Contact us and we will try to help you.
+</p>
+<a href="contact.html" class="button">Contact Support</a>
+</section>
+
+</main>
+
+<footer>
+<p>© 2026 LEXVORA Platform. All rights reserved.</p>
+<br>
+<a href="index.html">Home</a>
+<a href="about.html">About</a>
+<a href="contact.html">Contact</a>
+<a href="privacy-policy.html">Privacy Policy</a>
+<a href="terms.html">Terms</a>
+<a href="faq.html">FAQ</a>
+</footer>
+
+</body>
+</html>
