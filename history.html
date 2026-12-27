@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Project History - LEXVORA Platform</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root {
+    --bg:#080d1e;
+    --panel:#101832;
+    --panel2:#131d3b;
+    --line:#26345f;
+    --text:#f5f7ff;
+    --muted:#aab6d8;
+    --purple:#7138ff;
+    --blue:#168cff;
+    --green:#13d6a0;
+}
+
+* {
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body {
+    font-family:Arial,sans-serif;
+    background:var(--bg);
+    color:var(--text);
+}
+
+header {
+    padding:20px 6%;
+    border-bottom:1px solid var(--line);
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+.logo {
+    font-size:23px;
+    font-weight:bold;
+}
+
+.logo span {
+    color:var(--purple);
+}
+
+header a {
+    color:var(--muted);
+    text-decoration:none;
+}
+
+.container {
+    max-width:1050px;
+    margin:40px auto;
+    padding:20px;
+}
+
+h1 {
+    font-size:30px;
+    margin-bottom:10px;
+}
+
+.subtitle {
+    color:var(--muted);
+    margin-bottom:30px;
+}
+
+.stats {
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:18px;
+    margin-bottom:30px;
+}
+
+.stat {
+    background:var(--panel);
+    border:1px solid var(--line);
+    padding:22px;
+    border-radius:13px;
+}
+
+.stat h2 {
+    font-size:28px;
+    color:var(--green);
+    margin-bottom:8px;
+}
+
+.stat p {
+    color:var(--muted);
+    font-size:14px;
+}
+
+.history-box {
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:15px;
+    overflow:hidden;
+}
+
+.history-header {
+    padding:22px;
+    border-bottom:1px solid var(--line);
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+.history-header h2 {
+    font-size:19px;
+}
+
+.history-item {
+    padding:22px;
+    border-bottom:1px solid var(--line);
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:15px;
+}
+
+.history-item:last-child {
+    border-bottom:none;
+}
+
+.project-info h3 {
+    font-size:16px;
+    margin-bottom:8px;
+}
+
+.project-info p {
+    color:var(--muted);
+    font-size:13px;
+    line-height:1.6;
+}
+
+.badge {
+    display:inline-block;
+    padding:5px 10px;
+    border-radius:20px;
+    background:#173c35;
+    color:var(--green);
+    font-size:11px;
+    margin-top:8px;
+}
+
+.actions {
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+}
+
+.btn {
+    display:inline-block;
+    padding:10px 15px;
+    border-radius:8px;
+    background:linear-gradient(90deg,var(--purple),var(--blue));
+    color:white;
+    text-decoration:none;
+    font-size:13px;
+    border:none;
+    cursor:pointer;
+}
+
+.empty {
+    text-align:center;
+    padding:50px 20px;
+    color:var(--muted);
+}
+
+.empty a {
+    display:inline-block;
+    margin-top:18px;
+}
+
+.status {
+    color:var(--muted);
+    margin-top:18px;
+    font-size:13px;
+}
+
+footer {
+    text-align:center;
+    padding:25px;
+    border-top:1px solid var(--line);
+    color:var(--muted);
+    margin-top:50px;
+    font-size:13px;
+}
+
+@media(max-width:650px) {
+    .stats {
+        grid-template-columns:1fr;
+    }
+
+    .history-item {
+        align-items:flex-start;
+        flex-direction:column;
+    }
+
+    .history-header {
+        flex-direction:column;
+        align-items:flex-start;
+        gap:10px;
+    }
+
+    h1 {
+        font-size:25px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">LEXVORA <span>Platform</span></div>
+    <a href="index.html">← Dashboard</a>
+</header>
+
+<div class="container">
+
+    <h1>◷ Project History</h1>
+
+    <p class="subtitle">
+        View your previously created projects and their details.
+    </p>
+
+    <div class="stats">
+
+        <div class="stat">
+            <h2 id="totalProjects">0</h2>
+            <p>Total Projects</p>
+        </div>
+
+        <div class="stat">
+            <h2 id="publicProjects">0</h2>
+            <p>Public Projects</p>
+        </div>
+
+        <div class="stat">
+            <h2 id="privateProjects">0</h2>
+            <p>Private Projects</p>
+        </div>
+
+    </div>
+
+    <div class="history-box">
+
+        <div class="history-header">
+            <h2>Recent Projects</h2>
+            <a href="index.html" class="btn">Create Project</a>
+        </div>
+
+        <div id="historyList">
+
+            <div class="empty">
+                Loading project history...
+            </div>
+
+        </div>
+
+    </div>
+
+    <p class="status" id="status"></p>
+
+</div>
+
+<footer>
+    © 2026 LEXVORA Platform. All Rights Reserved.
+</footer>
+
+<script>
+
+const db = window.supabase.createClient(
+    window.SUPABASE_URL,
+    window.SUPABASE_KEY
+);
+
+function formatDate(date) {
+
+    if (!date) return "Date unavailable";
+
+    return new Date(date).toLocaleString("en-IN", {
+        day:"2-digit",
+        month:"short",
+        year:"numeric",
+        hour:"2-digit",
+        minute:"2-digit"
+    });
+
+}
+
+function escapeHTML(value) {
+
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&":"&amp;",
+        "<":"&lt;",
+        ">":"&gt;",
+        '"':"&quot;",
+        "'":"&#39;"
+    })[char]);
+
+}
+
+async function loadHistory() {
+
+    const list = document.getElementById("historyList");
+    const status = document.getElementById("status");
+
+    try {
+
+        const {data:{user},error:authError} =
+            await db.auth.getUser();
+
+        if (authError || !user) {
+            window.location.href = "auth.html";
+            return;
+        }
+
+        const {data:projects,error} = await db
+            .from("projects")
+            .select("id,title,description,visibility,created_at")
+            .eq("user_id",user.id)
+            .order("created_at",{ascending:false});
+
+        if (error) throw error;
+
+        const allProjects = projects || [];
+
+        const publicCount = allProjects.filter(
+            p => p.visibility === "public"
+        ).length;
+
+        const privateCount = allProjects.filter(
+            p => p.visibility === "private"
+        ).length;
+
+        document.getElementById("totalProjects").textContent =
+            allProjects.length;
+
+        document.getElementById("publicProjects").textContent =
+            publicCount;
+
+        document.getElementById("privateProjects").textContent =
+            privateCount;
+
+        if (allProjects.length === 0) {
+
+            list.innerHTML = `
+                <div class="empty">
+                    <h3>No Project History Yet</h3>
+                    <p>Your created projects will appear here.</p>
+                    <a href="index.html" class="btn">
+                        Create Your First Project
+                    </a>
+                </div>
+            `;
+
+            status.textContent = "No projects found.";
+            return;
+
+        }
+
+        list.innerHTML = allProjects.map(project => {
+
+            const visibility =
+                project.visibility || "private";
+
+            return `
+                <div class="history-item">
+
+                    <div class="project-info">
+
+                        <h3>📁 ${escapeHTML(project.title)}</h3>
+
+                        <p>
+                            ${escapeHTML(project.description || "No description")}
+                        </p>
+
+                        <p>
+                            Created: ${formatDate(project.created_at)}
+                        </p>
+
+                        <span class="badge">
+                            ${escapeHTML(visibility.toUpperCase())}
+                        </span>
+
+                    </div>
+
+                    <div class="actions">
+
+                        <a class="btn"
+                           href="project.html?id=${encodeURIComponent(project.id)}">
+                           Open Project
+                        </a>
+
+                    </div>
+
+                </div>
+            `;
+
+        }).join("");
+
+        status.textContent =
+            "Project history loaded successfully.";
+
+    } catch(error) {
+
+        console.error(error);
+
+        list.innerHTML = `
+            <div class="empty">
+                Unable to load project history.
+            </div>
+        `;
+
+        status.textContent = "Error: " + error.message;
+
+    }
+
+}
+
+loadHistory();
+
+</script>
+
+</body>
+</html>
