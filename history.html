@@ -182,6 +182,7 @@ h1 {
     color:var(--muted);
     margin-top:18px;
     font-size:13px;
+    line-height:1.6;
 }
 
 footer {
@@ -258,11 +259,7 @@ footer {
         </div>
 
         <div id="historyList">
-
-            <div class="empty">
-                Loading project history...
-            </div>
-
+            <div class="empty">Loading project history...</div>
         </div>
 
     </div>
@@ -277,10 +274,22 @@ footer {
 
 <script>
 
+/* ==================================
+   SUPABASE CONFIGURATION
+   ================================== */
+
+const SUPABASE_URL = "PASTE_YOUR_SUPABASE_URL";
+const SUPABASE_KEY = "PASTE_YOUR_SUPABASE_PUBLISHABLE_KEY";
+
 const db = window.supabase.createClient(
-    window.SUPABASE_URL,
-    window.SUPABASE_KEY
+    SUPABASE_URL,
+    SUPABASE_KEY
 );
+
+
+/* ==================================
+   DATE FORMAT
+   ================================== */
 
 function formatDate(date) {
 
@@ -296,6 +305,11 @@ function formatDate(date) {
 
 }
 
+
+/* ==================================
+   HTML SECURITY
+   ================================== */
+
 function escapeHTML(value) {
 
     return String(value ?? "").replace(/[&<>"']/g, char => ({
@@ -308,6 +322,11 @@ function escapeHTML(value) {
 
 }
 
+
+/* ==================================
+   LOAD PROJECT HISTORY
+   ================================== */
+
 async function loadHistory() {
 
     const list = document.getElementById("historyList");
@@ -315,13 +334,27 @@ async function loadHistory() {
 
     try {
 
-        const {data:{user},error:authError} =
+        if (
+            SUPABASE_URL.includes("PASTE_") ||
+            SUPABASE_KEY.includes("PASTE_")
+        ) {
+            throw new Error("Supabase URL or Publishable Key is missing.");
+        }
+
+        const {data:authData,error:authError} =
             await db.auth.getUser();
 
-        if (authError || !user) {
+        if (authError) throw authError;
+
+        const user = authData.user;
+
+        if (!user) {
             window.location.href = "auth.html";
             return;
         }
+
+
+        /* GET USER PROJECTS */
 
         const {data:projects,error} = await db
             .from("projects")
@@ -331,18 +364,25 @@ async function loadHistory() {
 
         if (error) throw error;
 
+
         const allProjects = projects || [];
 
+
+        /* COUNT PROJECTS */
+
+        const totalCount = allProjects.length;
+
         const publicCount = allProjects.filter(
-            p => p.visibility === "public"
+            p => String(p.visibility).toLowerCase() === "public"
         ).length;
 
         const privateCount = allProjects.filter(
-            p => p.visibility === "private"
+            p => String(p.visibility).toLowerCase() === "private"
         ).length;
 
+
         document.getElementById("totalProjects").textContent =
-            allProjects.length;
+            totalCount;
 
         document.getElementById("publicProjects").textContent =
             publicCount;
@@ -350,22 +390,29 @@ async function loadHistory() {
         document.getElementById("privateProjects").textContent =
             privateCount;
 
-        if (allProjects.length === 0) {
+
+        /* EMPTY PROJECTS */
+
+        if (totalCount === 0) {
 
             list.innerHTML = `
                 <div class="empty">
                     <h3>No Project History Yet</h3>
                     <p>Your created projects will appear here.</p>
+
                     <a href="index.html" class="btn">
                         Create Your First Project
                     </a>
                 </div>
             `;
 
-            status.textContent = "No projects found.";
+            status.textContent = "No projects found for this account.";
             return;
 
         }
+
+
+        /* SHOW PROJECTS */
 
         list.innerHTML = allProjects.map(project => {
 
@@ -373,6 +420,7 @@ async function loadHistory() {
                 project.visibility || "private";
 
             return `
+
                 <div class="history-item">
 
                     <div class="project-info">
@@ -380,7 +428,9 @@ async function loadHistory() {
                         <h3>📁 ${escapeHTML(project.title)}</h3>
 
                         <p>
-                            ${escapeHTML(project.description || "No description")}
+                            ${escapeHTML(
+                                project.description || "No description"
+                            )}
                         </p>
 
                         <p>
@@ -403,20 +453,24 @@ async function loadHistory() {
                     </div>
 
                 </div>
+
             `;
 
         }).join("");
 
+
         status.textContent =
-            "Project history loaded successfully.";
+            "✓ Project history loaded successfully. Total: " + totalCount;
+
 
     } catch(error) {
 
-        console.error(error);
+        console.error("History Error:",error);
 
         list.innerHTML = `
             <div class="empty">
-                Unable to load project history.
+                <h3>Unable to load project history</h3>
+                <p>Please check your connection and try again.</p>
             </div>
         `;
 
@@ -425,6 +479,9 @@ async function loadHistory() {
     }
 
 }
+
+
+/* START */
 
 loadHistory();
 
