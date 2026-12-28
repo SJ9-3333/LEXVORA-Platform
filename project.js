@@ -219,9 +219,8 @@ h1 {
   };
 }
 
-
 // ==========================================
-// AUTHENTICATION
+// AUTHENTICATION & PROJECT INITIALIZATION
 // ==========================================
 
 async function initializeProject() {
@@ -234,11 +233,15 @@ async function initializeProject() {
       throw new Error("Project ID missing.");
     }
 
+    // Initialize Code Editor
     initializeEditor();
 
+    // Check Authentication
     const { data, error } = await db.auth.getSession();
 
-    if (error) throw error;
+    if (error) {
+      throw error;
+    }
 
     currentUser = data.session?.user;
 
@@ -247,26 +250,45 @@ async function initializeProject() {
       return;
     }
 
+    // Load Project Data
     await loadProject();
 
+    // Bind Workspace Events
     bindEvents();
 
+    // Render Project Files
     renderFileList();
 
+    // Open First HTML File
     const firstFile = findIndexFile();
 
     if (firstFile) {
       await openFile(firstFile);
+
+      // Start Live Preview
       await previewProject();
     }
 
+    // Update Project Information
     updateProjectInfo();
 
     showMessage("Workspace ready.");
 
+    // Refresh Editor Layout
+    setTimeout(() => {
+      if (editor) {
+        editor.refresh();
+      }
+    }, 200);
+
   } catch (error) {
-    console.error(error);
-    showMessage(error.message || "Workspace loading failed.");
+    console.error("Project Initialization Error:", error);
+
+    initialized = false;
+
+    showMessage(
+      error.message || "Workspace loading failed."
+    );
   }
 }
 
