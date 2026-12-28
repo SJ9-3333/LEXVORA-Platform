@@ -48,9 +48,25 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .info-box{padding:18px;background:white;border:1px solid #dce5ff;border-radius:14px}
 .info-box strong{display:block;margin-bottom:8px;color:#075bea}
 input[type=file]{display:none}
+
+/* LEXVORA FEATURES */
+.features-card{margin-bottom:20px;padding:20px}
+.features-card h2{margin:0 0 15px}
+.feature-buttons{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.feature-buttons button{background:#f0f4ff;color:#075bea;border:1px solid #d5e1ff;text-align:left}
+.feature-buttons button:hover,.feature-buttons button.active{background:#075bea;color:white}
+.feature-panel{margin-top:16px;padding:18px;border:1px solid #dce5ff;border-radius:12px;background:#f8faff;min-height:100px}
+.feature-panel h3{margin-top:0}
+.feature-panel input,.feature-panel textarea,.feature-panel select{width:100%;padding:11px;margin:7px 0 12px;border:1px solid #ccd8f2;border-radius:8px;font:inherit}
+.feature-panel textarea{min-height:90px}
+.feature-result{margin-top:12px}
+.feature-item{padding:12px;border:1px solid #dce5ff;border-radius:9px;margin:8px 0;background:white}
+.feature-item small{display:block;color:#687899;margin-top:5px}
+
 @media(max-width:1100px){
 .workspace{grid-template-columns:1fr 1fr}
 .manager-card{grid-column:1/-1}
+.feature-buttons{grid-template-columns:repeat(3,1fr)}
 }
 @media(max-width:700px){
 .container{padding:10px}
@@ -61,6 +77,7 @@ input[type=file]{display:none}
 .nav{gap:12px}
 #previewFrame{height:450px}
 .CodeMirror{height:400px}
+.feature-buttons{grid-template-columns:repeat(2,1fr)}
 }
 </style>
 </head>
@@ -72,7 +89,7 @@ input[type=file]{display:none}
   <nav class="nav">
     <a href="index.html">Dashboard</a>
     <a href="index.html">My Projects</a>
-    <a href="index.html">Account</a>
+    <a href="account.html">Account</a>
   </nav>
 </header>
 
@@ -92,6 +109,43 @@ input[type=file]{display:none}
     <button class="danger" id="deleteBtn">🗑 Delete Project</button>
     <button class="primary" id="previewBtn">▶ Preview Project</button>
   </div>
+</section>
+
+<!-- =================================
+     LEXVORA 12 PROJECT FEATURES
+================================= -->
+
+<section class="card features-card">
+
+  <h2>🚀 Project Features</h2>
+
+  <div class="feature-buttons">
+
+    <button data-feature="stars">⭐ Stars & Fork</button>
+    <button data-feature="issues">🐛 Issues</button>
+    <button data-feature="pulls">🔀 Pull Requests</button>
+    <button data-feature="branches">🌿 Branches</button>
+    <button data-feature="commits">📝 Commit History</button>
+    <button data-feature="releases">🏷️ Releases</button>
+    <button data-feature="collaborators">👥 Collaborators</button>
+    <button data-feature="readme">📖 README</button>
+    <button data-feature="notifications">🔔 Notifications</button>
+    <button data-feature="search">🔍 Project Search</button>
+    <button data-feature="profiles">👤 Public Profiles</button>
+    <button data-feature="discussions">💬 Comments & Discussions</button>
+
+  </div>
+
+  <div class="feature-panel" id="featurePanel">
+
+    <h3 id="featureTitle">Welcome to LEXVORA</h3>
+
+    <div id="featureContent">
+      Select a feature above to get started.
+    </div>
+
+  </div>
+
 </section>
 
 <section class="workspace">
