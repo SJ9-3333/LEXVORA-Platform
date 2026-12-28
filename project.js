@@ -38,7 +38,6 @@ function showMessage(message) {
   }
 }
 
-
 // ==========================================
 // EDITOR INITIALIZATION
 // ==========================================
@@ -50,36 +49,53 @@ function initializeEditor() {
     throw new Error("Code Editor not found.");
   }
 
-  if (window.CodeMirror) {
-    editor = CodeMirror.fromTextArea(textarea, {
-      lineNumbers: true,
-      mode: "htmlmixed",
-      theme: "default",
-      lineWrapping: true,
-      tabSize: 2,
-      indentUnit: 2,
-      autoCloseTags: true,
-      autoCloseBrackets: true
-    });
+  if (editor) {
+    editor.refresh();
+    return;
+  }
 
-    editor.setSize("100%", 500);
-
-    editor.on("change", () => {
-      if ($("editorStatus")) {
-        $("editorStatus").textContent = "● Unsaved changes";
-      }
-    });
-  } else {
+  if (!window.CodeMirror) {
     throw new Error("CodeMirror library not loaded.");
   }
+
+  editor = window.CodeMirror.fromTextArea(textarea, {
+    lineNumbers: true,
+    mode: "htmlmixed",
+    theme: "default",
+    lineWrapping: true,
+    tabSize: 2,
+    indentUnit: 2,
+    autoCloseTags: true,
+    autoCloseBrackets: true
+  });
+
+  editor.setSize("100%", "680px");
+
+  editor.on("change", () => {
+    const status = $("editorStatus");
+
+    if (status) {
+      status.textContent = "● Unsaved changes";
+    }
+  });
+
+  setTimeout(() => {
+    if (editor) {
+      editor.refresh();
+    }
+  }, 100);
 }
 
 
+// ==========================================
+// EDITOR VALUE
+// ==========================================
+
 function setEditorValue(value) {
-  if (editor) {
-    editor.setValue(value || "");
-    editor.refresh();
-  }
+  if (!editor) return;
+
+  editor.setValue(value || "");
+  editor.refresh();
 }
 
 
@@ -87,6 +103,10 @@ function getEditorValue() {
   return editor ? editor.getValue() : "";
 }
 
+
+// ==========================================
+// EDITOR MODE
+// ==========================================
 
 function setEditorMode(path) {
   if (!editor) return;
@@ -109,6 +129,7 @@ function setEditorMode(path) {
 
   editor.setOption("mode", mode);
 }
+
 
 
 // ==========================================
