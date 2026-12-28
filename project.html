@@ -1,126 +1,459 @@
-<!DOCTYPE html>
-<html lang="en">
+<!DOCTYPE html><html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>LEXVORA Project Workspace</title>
+<title>LEXVORA Platform - Project Workspace</title><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css"><style>
+:root{
+  --bg:#080d1e;
+  --panel:#101832;
+  --panel2:#131d3b;
+  --line:#26345f;
+  --text:#f5f7ff;
+  --muted:#aab6d8;
+  --purple:#7138ff;
+  --blue:#168cff;
+  --green:#13d6a0;
+  --red:#ff526b;
+}
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
-
-<style>
 *{box-sizing:border-box}
-body{margin:0;background:#f5f7ff;color:#14234b;font-family:Arial,sans-serif}
-button{cursor:pointer;border:0;border-radius:10px;padding:12px 15px;font-weight:600}
-button:disabled{opacity:.5;cursor:not-allowed}
-.topbar{background:white;padding:16px 24px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #e3e9ff;gap:15px;flex-wrap:wrap}
-.logo{font-size:27px;font-weight:900;color:#0755d9}
-.nav{display:flex;gap:22px;flex-wrap:wrap}
-.nav a{color:#14234b;text-decoration:none;font-weight:600}
-.container{max-width:1600px;margin:auto;padding:18px}
-.card{background:white;border:1px solid #dce5ff;border-radius:15px;box-shadow:0 3px 12px #163b8010;overflow:hidden}
-.project-info{padding:22px;display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;margin-bottom:20px}
-.project-info h1{margin:0 0 10px;font-size:27px}
-.muted{color:#687899}
-.actions{display:flex;gap:10px;flex-wrap:wrap}
-.primary{background:#075bea;color:white}
-.outline{background:white;color:#075bea;border:1px solid #075bea}
-.danger{background:#fff3f3;color:#e32335;border:1px solid #ffc6cc}
-.workspace{display:grid;grid-template-columns:350px minmax(350px,1fr) minmax(350px,1fr);gap:14px;align-items:stretch}
-.card-heading{padding:17px;background:#075bea;color:white;font-size:19px;font-weight:700}
-.card-body{padding:14px}
-.manager-buttons{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Arial,sans-serif;
+}
+
+button{
+  cursor:pointer;
+  border:1px solid var(--line);
+  border-radius:9px;
+  padding:11px 14px;
+  font-weight:600;
+  color:var(--text);
+  background:var(--panel2);
+  transition:.2s;
+}
+
+button:hover{
+  border-color:var(--blue);
+  transform:translateY(-1px);
+}
+
+button:disabled{
+  opacity:.5;
+  cursor:not-allowed;
+}
+
+.topbar{
+  background:#0d142b;
+  border-bottom:1px solid var(--line);
+  padding:16px 25px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:15px;
+  flex-wrap:wrap;
+}
+
+.logo{
+  font-size:26px;
+  font-weight:900;
+  color:#a78bff;
+}
+
+.nav{
+  display:flex;
+  gap:22px;
+  flex-wrap:wrap;
+}
+
+.nav a{
+  color:var(--muted);
+  text-decoration:none;
+  font-weight:600;
+}
+
+.nav a:hover{color:white}
+
+.container{
+  max-width:1800px;
+  margin:auto;
+  padding:22px;
+}
+
+.card{
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:14px;
+  overflow:hidden;
+  min-width:0;
+  box-shadow:0 5px 20px #0003;
+}
+
+.project-info{
+  padding:23px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:15px;
+  flex-wrap:wrap;
+  margin-bottom:20px;
+}
+
+.project-info h1{
+  margin:0 0 10px;
+  font-size:27px;
+}
+
+.muted{color:var(--muted)}
+
+.actions{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+}
+
+.primary{
+  background:linear-gradient(120deg,var(--purple),var(--blue));
+  border:0;
+  color:white;
+}
+
+.outline{
+  background:var(--panel2);
+  color:#b8c9ff;
+}
+
+.danger{
+  background:#351726;
+  color:#ff8294;
+  border-color:#783044;
+}
+
+/* PROJECT FEATURES */
+
+.features-card{
+  margin-bottom:20px;
+  padding:20px;
+}
+
+.features-card h2{
+  margin:0 0 17px;
+}
+
+.feature-buttons{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:10px;
+}
+
+.feature-buttons button{
+  background:var(--panel2);
+  color:#c6d4ff;
+  border:1px solid var(--line);
+  text-align:left;
+}
+
+.feature-buttons button:hover,
+.feature-buttons button.active{
+  background:linear-gradient(120deg,var(--purple),#245bdb);
+  color:white;
+}
+
+.feature-panel{
+  margin-top:16px;
+  padding:18px;
+  border:1px solid var(--line);
+  border-radius:12px;
+  background:#0b1229;
+  min-height:100px;
+}
+
+.feature-panel h3{margin-top:0}
+
+.feature-panel input,
+.feature-panel textarea,
+.feature-panel select{
+  width:100%;
+  padding:12px;
+  margin:7px 0 12px;
+  border:1px solid var(--line);
+  border-radius:8px;
+  background:#080f25;
+  color:white;
+  font:inherit;
+}
+
+.feature-panel textarea{min-height:90px}
+
+.feature-result{margin-top:12px}
+
+.feature-item{
+  padding:12px;
+  border:1px solid var(--line);
+  border-radius:9px;
+  margin:8px 0;
+  background:var(--panel2);
+}
+
+.feature-item small{
+  display:block;
+  color:var(--muted);
+  margin-top:5px;
+}
+
+/* WORKSPACE LAYOUT */
+
+.workspace{
+  display:grid;
+  grid-template-columns:300px minmax(0,1fr);
+  gap:16px;
+  align-items:start;
+}
+
+.manager-card{
+  grid-column:1;
+  grid-row:1 / span 2;
+}
+
+#editorSection{
+  grid-column:2;
+  width:100%;
+  min-width:0;
+}
+
+.preview-card{
+  grid-column:2;
+}
+
+.card-heading{
+  padding:17px 19px;
+  background:linear-gradient(110deg,#171f42,#202c56);
+  border-bottom:1px solid var(--line);
+  font-size:18px;
+  font-weight:700;
+}
+
+.card-body{padding:15px}
+
+.manager-buttons{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px;
+  margin-bottom:14px;
+}
+
 .manager-buttons button{width:100%}
-.file-list{max-height:470px;overflow:auto}
-.file-row{padding:11px;border:1px solid #e2e8f8;border-radius:8px;margin:6px 0;cursor:pointer;overflow-wrap:anywhere}
-.file-row:hover,.file-row.active{background:#eaf1ff;border-color:#075bea}
-.file-status{font-size:13px;color:#075bea;margin:10px 0}
-.editor-top{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px;background:#f6f8ff;flex-wrap:wrap}
-#editorFileName{font-weight:bold;overflow-wrap:anywhere}
-#editorStatus{color:#138b48;font-size:13px}
-.CodeMirror{height:500px;font-size:14px;line-height:1.6}
-.editor-actions{padding:12px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
-.preview-toolbar{display:flex;justify-content:space-between;align-items:center;padding:12px;background:#f6f8ff}
-#previewFrame{width:100%;height:600px;border:0;background:white}
-.bottom-info{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:18px}
-.info-box{padding:18px;background:white;border:1px solid #dce5ff;border-radius:14px}
-.info-box strong{display:block;margin-bottom:8px;color:#075bea}
+
+.file-list{
+  max-height:500px;
+  overflow:auto;
+}
+
+.file-row{
+  padding:11px;
+  border:1px solid var(--line);
+  border-radius:8px;
+  margin:6px 0;
+  cursor:pointer;
+  overflow-wrap:anywhere;
+  color:var(--muted);
+  background:#0b1229;
+}
+
+.file-row:hover,
+.file-row.active{
+  background:#202d55;
+  border-color:var(--blue);
+  color:white;
+}
+
+.file-status{
+  font-size:13px;
+  color:var(--green);
+  margin:10px 0;
+}
+
+/* LARGE CODE EDITOR */
+
+.editor-top{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  padding:15px 18px;
+  background:#0b1229;
+  border-bottom:1px solid var(--line);
+  flex-wrap:wrap;
+}
+
+#editorFileName{
+  font-weight:bold;
+  color:#c4b5fd;
+  overflow-wrap:anywhere;
+}
+
+#editorStatus{
+  color:var(--green);
+  font-size:13px;
+}
+
+.CodeMirror{
+  height:680px !important;
+  width:100%;
+  font-size:16px;
+  line-height:1.75;
+  background:#080e20 !important;
+  color:#e5edff !important;
+  font-family:Consolas,monospace;
+}
+
+.CodeMirror-gutters{
+  background:#0d1630 !important;
+  border-right:1px solid var(--line) !important;
+}
+
+.CodeMirror-linenumber{
+  color:#697ba9 !important;
+}
+
+.CodeMirror-cursor{
+  border-left:2px solid white !important;
+}
+
+.CodeMirror-selected{
+  background:#293c70 !important;
+}
+
+.CodeMirror-scroll{
+  min-height:680px;
+}
+
+.editor-actions{
+  padding:15px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
+  background:#0b1229;
+  border-top:1px solid var(--line);
+}
+
+/* LIVE PREVIEW */
+
+.preview-toolbar{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:13px 16px;
+  background:#0b1229;
+  flex-wrap:wrap;
+  gap:10px;
+}
+
+#previewFrame{
+  width:100%;
+  height:650px;
+  border:0;
+  background:white;
+  display:block;
+}
+
+.bottom-info{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:14px;
+  margin-top:18px;
+}
+
+.info-box{
+  padding:18px;
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:12px;
+  color:var(--muted);
+}
+
+.info-box strong{
+  display:block;
+  margin-bottom:8px;
+  color:#a78bff;
+}
+
 input[type=file]{display:none}
 
-/* LEXVORA FEATURES */
-.features-card{margin-bottom:20px;padding:20px}
-.features-card h2{margin:0 0 15px}
-.feature-buttons{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-.feature-buttons button{background:#f0f4ff;color:#075bea;border:1px solid #d5e1ff;text-align:left}
-.feature-buttons button:hover,.feature-buttons button.active{background:#075bea;color:white}
-.feature-panel{margin-top:16px;padding:18px;border:1px solid #dce5ff;border-radius:12px;background:#f8faff;min-height:100px}
-.feature-panel h3{margin-top:0}
-.feature-panel input,.feature-panel textarea,.feature-panel select{width:100%;padding:11px;margin:7px 0 12px;border:1px solid #ccd8f2;border-radius:8px;font:inherit}
-.feature-panel textarea{min-height:90px}
-.feature-result{margin-top:12px}
-.feature-item{padding:12px;border:1px solid #dce5ff;border-radius:9px;margin:8px 0;background:white}
-.feature-item small{display:block;color:#687899;margin-top:5px}
-
-@media(max-width:1100px){
-.workspace{grid-template-columns:1fr 1fr}
-.manager-card{grid-column:1/-1}
-.feature-buttons{grid-template-columns:repeat(3,1fr)}
+#fileList{
+  color:var(--muted);
+  overflow-wrap:anywhere;
 }
+
+/* RESPONSIVE DESIGN */
+
+@media(max-width:1000px){
+  .workspace{
+    grid-template-columns:250px minmax(0,1fr);
+  }
+
+  .feature-buttons{
+    grid-template-columns:repeat(3,1fr);
+  }
+}
+
 @media(max-width:700px){
-.container{padding:10px}
-.workspace{grid-template-columns:1fr}
-.manager-card{grid-column:auto}
-.project-info h1{font-size:22px}
-.bottom-info{grid-template-columns:1fr}
-.nav{gap:12px}
-#previewFrame{height:450px}
-.CodeMirror{height:400px}
-.feature-buttons{grid-template-columns:repeat(2,1fr)}
+  .container{padding:10px}
+
+  .workspace{
+    grid-template-columns:1fr;
+  }
+
+  .manager-card,
+  #editorSection,
+  .preview-card{
+    grid-column:1;
+    grid-row:auto;
+  }
+
+  .project-info h1{font-size:22px}
+
+  .bottom-info{grid-template-columns:1fr}
+
+  .nav{gap:12px}
+
+  .feature-buttons{
+    grid-template-columns:repeat(2,1fr);
+  }
+
+  .CodeMirror{
+    height:550px !important;
+    font-size:14px;
+  }
+
+  .CodeMirror-scroll{min-height:550px}
+
+  #previewFrame{height:450px}
 }
-</style>
-</head>
-
-<body>
-
-<header class="topbar">
-  <div class="logo">❮/❯ LEXVORA</div>
-  <nav class="nav">
+</style></head><body><header class="topbar">
+  <div class="logo">❮/❯ LEXVORA</div>  <nav class="nav">
     <a href="index.html">Dashboard</a>
     <a href="index.html">My Projects</a>
     <a href="account.html">Account</a>
   </nav>
-</header>
-
-<main class="container">
-
-<section class="card project-info">
+</header><main class="container"><section class="card project-info">
   <div>
     <h1 id="projectTitle">My Website Project</h1>
-    <p id="projectDescription" class="muted">Project description</p>
-    <span>👤 <span id="ownerName">User</span></span>
-    &nbsp;&nbsp;
-    <span>📅 <span id="projectDate">-</span></span>
-  </div>
+    <p id="projectDescription" class="muted">Project description</p><span>👤 <span id="ownerName">User</span></span>
+&nbsp;&nbsp;
+<span>📅 <span id="projectDate">-</span></span>
 
-  <div class="actions">
+  </div>  <div class="actions">
     <button class="outline" id="renameBtn">✏ Rename Project</button>
     <button class="danger" id="deleteBtn">🗑 Delete Project</button>
     <button class="primary" id="previewBtn">▶ Preview Project</button>
   </div>
-</section>
-
-<!-- =================================
-     LEXVORA 12 PROJECT FEATURES
-================================= -->
-
-<section class="card features-card">
-
-  <h2>🚀 Project Features</h2>
-
-  <div class="feature-buttons">
-
+</section><!-- PROJECT FEATURES --><section class="card features-card">  <h2>🚀 Project Features</h2>  <div class="feature-buttons">
     <button data-feature="stars">⭐ Stars & Fork</button>
     <button data-feature="issues">🐛 Issues</button>
     <button data-feature="pulls">🔀 Pull Requests</button>
@@ -133,126 +466,63 @@ input[type=file]{display:none}
     <button data-feature="search">🔍 Project Search</button>
     <button data-feature="profiles">👤 Public Profiles</button>
     <button data-feature="discussions">💬 Comments & Discussions</button>
-
-  </div>
-
-  <div class="feature-panel" id="featurePanel">
-
+  </div>  <div class="feature-panel" id="featurePanel">
     <h3 id="featureTitle">Welcome to LEXVORA</h3>
-
     <div id="featureContent">
       Select a feature above to get started.
     </div>
-
-  </div>
-
-</section>
-
-<section class="workspace">
-
-<!-- FILE MANAGER -->
-<div class="card manager-card">
-  <div class="card-heading">📁 File Manager</div>
-
-  <div class="card-body">
-
-    <div class="manager-buttons">
-      <button class="primary" id="newFileBtn">＋ New File</button>
-      <button class="outline" id="newFolderBtn">＋ New Folder</button>
-      <button class="outline" id="renameFileBtn">✏ Rename</button>
-      <button class="danger" id="deleteFileBtn">🗑 Delete</button>
-    </div>
-
-    <div id="fileManagerStatus" class="file-status">
-      Select a file to manage.
-    </div>
-
-    <div id="fileManagerList" class="file-list">
-      Upload a ZIP file first.
-    </div>
-
-    <hr>
-
-    <label class="muted">Upload project ZIP</label><br><br>
-
-    <button class="primary" id="uploadBtn">⬆ Upload ZIP</button>
-    <input type="file" id="zipInput" accept=".zip">
-
-    <br><br>
-    <button class="outline" id="downloadZipBtn">⬇ Download ZIP</button>
-
-  </div>
+  </div></section><section class="workspace"><!-- FILE MANAGER --><div class="card manager-card">  <div class="card-heading">📁 File Manager</div>  <div class="card-body"><div class="manager-buttons">
+  <button class="primary" id="newFileBtn">＋ New File</button>
+  <button class="outline" id="newFolderBtn">＋ New Folder</button>
+  <button class="outline" id="renameFileBtn">✏ Rename</button>
+  <button class="danger" id="deleteFileBtn">🗑 Delete</button>
 </div>
 
-<!-- CODE EDITOR -->
-<div class="card" id="editorSection">
+<div id="fileManagerStatus" class="file-status">
+  Select a file to manage.
+</div>
 
-  <div class="card-heading">⌨ Online Code Editor</div>
+<div id="fileManagerList" class="file-list">
+  Upload a ZIP file first.
+</div>
 
-  <div class="editor-top">
+<hr style="border-color:#26345f;margin:20px 0">
+
+<label class="muted">Upload Project ZIP</label>
+<br><br>
+
+<button class="primary" id="uploadBtn">⬆ Upload ZIP</button>
+<input type="file" id="zipInput" accept=".zip">
+
+<br><br>
+
+<button class="outline" id="downloadZipBtn">⬇ Download ZIP</button>
+
+  </div>
+</div><!-- CODE EDITOR --><div class="card" id="editorSection">  <div class="card-heading">⌨ Online Code Editor</div>  <div class="editor-top">
     <span id="editorFileName">Select a file to edit</span>
     <span id="editorStatus">● Ready</span>
-  </div>
-
-  <textarea id="codeEditor"></textarea>
-
-  <div class="editor-actions">
+  </div>  <textarea id="codeEditor"></textarea>  <div class="editor-actions">
     <button class="primary" id="saveCodeBtn">💾 Save Changes</button>
     <span class="muted">HTML • CSS • JavaScript</span>
-  </div>
-
-</div>
-
-<!-- LIVE PREVIEW -->
-<div class="card">
-  <div class="card-heading">◉ Live Preview</div>
-
-  <div class="preview-toolbar">
+  </div></div><!-- LIVE PREVIEW --><div class="card preview-card">  <div class="card-heading">◉ Live Preview</div>  <div class="preview-toolbar">
     <strong>Website Preview</strong>
     <button class="outline" id="refreshPreviewBtn">↻ Refresh</button>
-  </div>
-
-  <iframe id="previewFrame" sandbox="allow-scripts"></iframe>
-</div>
-
-</section>
-
-<section class="bottom-info">
-  <div class="info-box">
+  </div>  <iframe id="previewFrame" sandbox="allow-scripts"></iframe></div></section><section class="bottom-info">  <div class="info-box">
     <strong>⚡ Fast Editor</strong>
     Edit your project files online.
-  </div>
-
-  <div class="info-box">
+  </div>  <div class="info-box">
     <strong>☁ Cloud Storage</strong>
     Store your project ZIP securely.
-  </div>
-
-  <div class="info-box">
+  </div>  <div class="info-box">
     <strong>✓ System Ready</strong>
     LEXVORA workspace.
-  </div>
-</section>
-
-<div class="card" style="margin-top:18px;padding:15px">
+  </div></section><div class="card" style="margin-top:18px;padding:15px">
   <h3>Project Files</h3>
   <div id="fileList">No files loaded.</div>
-</div>
-
-</main>
-
-<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/css/css.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/htmlmixed/htmlmixed.min.js"></script>
-
-<script>
-window.SUPABASE_URL = "https://uizgwuolxshpqjcupxcx.supabase.co";
-window.SUPABASE_KEY = "sb_publishable_7b3ZgZVgL33jdsCJKwYjKg_hheM1TBF";
-</script>
-
-<script src="project.js"></script>
-
-</body>
+</div></main><script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/css/css.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/htmlmixed/htmlmixed.min.js"></script><script>
+/* Replace these placeholders with your existing Supabase values. */
+window.SUPABASE_URL = "YOUR_EXISTING_SUPABASE_URL";
+window.SUPABASE_KEY = "YOUR_EXISTING_SUPABASE_ANON_KEY";
+</script><script src="project.js"></script></body>
 </html>
