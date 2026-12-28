@@ -1,26 +1,69 @@
-<!DOCTYPE html><html lang="en">
+<!DOCTYPE html>
+<html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="LEXVORA Platform - Upload, manage and share your projects.">
-  <title>LEXVORA Platform</title>
-  <link rel="stylesheet" href="style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="LEXVORA Platform - Upload, manage and share your projects.">
+<title>LEXVORA Platform</title>
+<link rel="stylesheet" href="style.css">
+
+<style>
+.ad-container {
+  width: 100%;
+  min-height: 110px;
+  margin: 22px 0;
+  padding: 15px;
+  box-sizing: border-box;
+  border: 1px dashed #52618a;
+  border-radius: 14px;
+  background: rgba(16,24,50,.65);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-align: center;
+}
+.ad-label {
+  font-size: 10px;
+  color: #aab6d8;
+  letter-spacing: 2px;
+}
+.ad-placeholder {
+  color: #7785a9;
+  font-size: 13px;
+}
+@media(max-width:600px) {
+  .ad-container {
+    min-height: 90px;
+    margin: 15px 0;
+  }
+}
+</style>
 </head>
-<body><div class="app">  <aside>
-    <div class="brand">
-      <span class="rocket">✦</span>
-      <div>
-        LEXVORA Platform
-        <span class="tag">Build · Share · Grow</span>
-      </div>
-    </div>
-<nav>
+
+<body>
+<div class="app">
+
+<aside>
+
+<div class="brand">
+  <span class="rocket">✦</span>
+  <div>
+    LEXVORA Platform
+    <span class="tag">Build · Share · Grow</span>
+  </div>
+</div>
+
 <nav>
   <button class="nav active" data-view="Dashboard">⌂ Dashboard</button>
   <button class="nav" data-view="My Projects">📁 My Projects</button>
   <button class="nav" id="uploadNav">☁️ Upload Project</button>
   <button class="nav" data-view="Public Projects">🌐 Public Projects</button>
   <button class="nav" data-view="Premium Plans">👑 Premium Plans</button>
+
+  <!-- Git Hosting -->
+  <button class="nav" data-view="Git Hosting">🌿 Git Hosting</button>
 
   <a class="nav" href="account.html" style="text-decoration:none;display:block;">
     👤 Account
@@ -36,6 +79,7 @@
 
   <button class="nav" data-view="Help & Support">☏ Help & Support</button>
 </nav>
+
 <div class="pro-card">
   <div class="big">🚀</div>
   <strong>Upgrade to Pro</strong>
@@ -43,17 +87,20 @@
   <button class="btn" id="plansBtn">View Plans →</button>
 </div>
 
-  </aside>  <main>
-    <header class="topbar">  <label class="search">
+</aside>
+
+<main>
+
+<header class="topbar">
+
+  <label class="search">
     <span>⌕</span>
     <input id="searchInput" type="search" placeholder="Search projects...">
   </label>
 
   <div class="user">
     <span>🔔</span>
-
     <span class="avatar" id="userAvatar">👤</span>
-
     <span class="username" id="userName">My Account ▾</span>
 
     <a href="auth.html" class="login-btn" id="loginBtn">
@@ -67,139 +114,162 @@
 
 <div class="content">
 
-  <section class="hero">
+<section class="hero">
+  <div>
+    <h1>Welcome Back! 👋</h1>
+    <p>Upload, manage and share your code projects with the world.</p>
+    <button class="btn" id="createBtn">＋ Create New Project →</button>
+  </div>
+  <div class="hero-art">💻</div>
+</section>
+
+<section class="quick">
+
+  <button class="quick-card" id="uploadBtn">
+    <span class="qico">☁️</span>
+    <span>
+      <strong>Upload ZIP File</strong>
+      <small>Choose a ZIP file</small>
+    </span>
+  </button>
+
+  <button class="quick-card" id="createQuick">
+    <span class="qico">📂</span>
+    <span>
+      <strong>Create Project</strong>
+      <small>Start a new project</small>
+    </span>
+  </button>
+
+  <button class="quick-card" data-view="Public Projects">
+    <span class="qico">🌐</span>
+    <span>
+      <strong>Browse Projects</strong>
+      <small>Explore public projects</small>
+    </span>
+  </button>
+
+  <button class="quick-card" data-view="Premium Plans">
+    <span class="qico">👑</span>
+    <span>
+      <strong>Upgrade Plan</strong>
+      <small>Explore premium features</small>
+    </span>
+  </button>
+
+</section>
+
+<!-- Advertisement Space -->
+<section class="ad-container" id="adSpace">
+  <span class="ad-label">ADVERTISEMENT</span>
+  <div class="ad-placeholder">
+    Advertisement space — Ads will appear here later.
+  </div>
+  <!-- AdSense code can be added here later -->
+</section>
+
+<section class="stats">
+
+  <div class="stat">
+    <span class="sico">📁</span>
     <div>
-      <h1>Welcome Back! 👋</h1>
-      <p>Upload, manage and share your code projects with the world.</p>
-      <button class="btn" id="createBtn">＋ Create New Project →</button>
+      <strong id="projectCount">0</strong>
+      <small>Total Projects</small>
     </div>
-    <div class="hero-art">💻</div>
-  </section>
+  </div>
 
-  <section class="quick">
+  <div class="stat">
+    <span class="sico">👥</span>
+    <div>
+      <strong>1</strong>
+      <small>Account</small>
+    </div>
+  </div>
 
-    <button class="quick-card" id="uploadBtn">
-      <span class="qico">☁️</span>
-      <span>
-        <strong>Upload ZIP File</strong>
-        <small>Choose a ZIP file</small>
-      </span>
-    </button>
+  <div class="stat">
+    <span class="sico">☁️</span>
+    <div>
+      <strong>0 MB</strong>
+      <small>Storage Used</small>
+    </div>
+  </div>
 
-    <button class="quick-card" id="createQuick">
-      <span class="qico">📂</span>
-      <span>
-        <strong>Create Project</strong>
-        <small>Start a new project</small>
-      </span>
-    </button>
+  <div class="stat">
+    <span class="sico">⬇️</span>
+    <div>
+      <strong>0</strong>
+      <small>Downloads</small>
+    </div>
+  </div>
 
-    <button class="quick-card" data-view="Public Projects">
-      <span class="qico">🌐</span>
-      <span>
-        <strong>Browse Projects</strong>
-        <small>Explore public projects</small>
-      </span>
-    </button>
+</section>
 
-    <button class="quick-card" data-view="Premium Plans">
-      <span class="qico">👑</span>
-      <span>
-        <strong>Upgrade Plan</strong>
-        <small>Explore premium features</small>
-      </span>
-    </button>
+<section class="lower">
 
-  </section>
+  <div class="projects">
 
-  <section class="stats">
-
-    <div class="stat">
-      <span class="sico">📁</span>
-      <div>
-        <strong id="projectCount">0</strong>
-        <small>Total Projects</small>
-      </div>
+    <div class="section-head">
+      <h2>📁 My Projects</h2>
+      <button class="text-btn" id="viewAll">View All →</button>
     </div>
 
-    <div class="stat">
-      <span class="sico">👥</span>
-      <div>
-        <strong>1</strong>
-        <small>Account</small>
-      </div>
+    <div class="project-grid" id="projectGrid"></div>
+
+    <div class="empty" id="emptyState">
+      No projects found. Create your first project!
     </div>
 
-    <div class="stat">
-      <span class="sico">☁️</span>
-      <div>
-        <strong>0 MB</strong>
-        <small>Storage Used</small>
+  </div>
+
+  <div class="right-col">
+
+    <div class="side-card">
+      <h3>☁️ Storage Usage</h3>
+
+      <div class="usage-line">
+        <span>0 MB / 100 MB</span>
+        <span>0%</span>
       </div>
+
+      <div class="bar">
+        <span style="width:0"></span>
+      </div>
+
+      <small>Free plan</small>
     </div>
 
-    <div class="stat">
-      <span class="sico">⬇️</span>
-      <div>
-        <strong>0</strong>
-        <small>Downloads</small>
-      </div>
-    </div>
+    <div class="side-card">
+      <h3>⚡ Recent Activity</h3>
 
-  </section>
-
-  <section class="lower">
-
-    <div class="projects">
-
-      <div class="section-head">
-        <h2>📁 My Projects</h2>
-        <button class="text-btn" id="viewAll">View All →</button>
-      </div>
-
-      <div class="project-grid" id="projectGrid"></div>
-
-      <div class="empty" id="emptyState">
-        No projects found. Create your first project!
-      </div>
-
-    </div>
-
-    <div class="right-col">
-
-      <div class="side-card">
-        <h3>☁️ Storage Usage</h3>
-        <div class="usage-line">
-          <span>0 MB / 100 MB</span>
-          <span>0%</span>
-        </div>
-        <div class="bar">
-          <span style="width:0"></span>
-        </div>
-        <small>Free plan</small>
-      </div>
-
-      <div class="side-card">
-        <h3>⚡ Recent Activity</h3>
-        <div class="activity">
-          <div class="activity-item">
-            🟣
-            <div>
-              Dashboard opened
-              <small>Just now</small>
-            </div>
+      <div class="activity">
+        <div class="activity-item">
+          🟣
+          <div>
+            Dashboard opened
+            <small>Just now</small>
           </div>
         </div>
       </div>
-
     </div>
-  </section>
+
+  </div>
+
+</section>
 
 </div>
+</main>
+</div>
 
-  </main>
-</div><input type="file" id="zipInput" accept=".zip,application/zip" hidden><!-- Supabase Library --><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><!-- Supabase Configuration --><script>
+<input type="file" id="zipInput" accept=".zip,application/zip" hidden>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
 window.SUPABASE_URL = "https://uizgwuolxshpqjcupxcx.supabase.co";
 window.SUPABASE_KEY = "sb_publishable_7b3ZgZVgL33jdsCJKwYjKg_hheM1TBF";
-</script><!-- Main JavaScript --><script src="script.js"></script></body>
+</script>
+
+<script src="script.js"></script>
+
+</body>
 </html>
