@@ -60,7 +60,7 @@ button:disabled{
 .topbar{
   background:#0d142b;
   border-bottom:1px solid var(--line);
-  padding:13px 25px;
+  padding:10px 25px;
   display:flex;
   align-items:center;
   justify-content:space-between;
@@ -68,24 +68,21 @@ button:disabled{
   flex-wrap:wrap;
 }
 
-/* LEXVORA CUBE LOGO */
+/* USER-PROVIDED LEXVORA LOGO IMAGE */
 
 .logo{
   display:flex;
   align-items:center;
-  gap:12px;
-  font-size:26px;
-  font-weight:900;
-  color:#a78bff;
-  letter-spacing:1px;
+  line-height:0;
 }
 
 .logo img{
-  width:52px;
-  height:52px;
+  width:150px;
+  height:100px;
   object-fit:contain;
+  object-position:left center;
   display:block;
-  filter:drop-shadow(0 0 10px #7138ff80);
+  filter:drop-shadow(0 0 10px #7138ff55);
 }
 
 .nav{
@@ -430,16 +427,12 @@ input[type=file]{display:none}
 @media(max-width:700px){
 
   .topbar{
-    padding:12px 14px;
-  }
-
-  .logo{
-    font-size:22px;
+    padding:8px 14px;
   }
 
   .logo img{
-    width:44px;
-    height:44px;
+    width:112px;
+    height:75px;
   }
 
   .container{padding:10px}
@@ -481,10 +474,9 @@ input[type=file]{display:none}
 
 <header class="topbar">
 
-  <!-- LEXVORA CUBE LOGO -->
+  <!-- User-provided logo image only; no extra logo text -->
   <div class="logo">
-    <img src="LEXVORA_logo_16.png" alt="LEXVORA Platform Logo">
-    <span>LEXVORA</span>
+    <img src="LEXVORA-logo.png" alt="LEXVORA Platform Logo">
   </div>
 
   <nav class="nav">
