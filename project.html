@@ -670,7 +670,34 @@ alert(error.message);
 }
 
 });
-</script>
+<script>
+window.openFastEditor = function () {
+  const editor = document.getElementById("editorSection");
 
+  if (editor) {
+    editor.scrollIntoView({ behavior: "smooth" });
+  } else {
+    alert("Editor section not found!");
+  }
+};
+
+window.openCloudStorage = function () {
+  const upload = document.getElementById("zipInput");
+
+  if (upload) {
+    upload.click();
+  } else {
+    alert("ZIP Upload option not found!");
+  }
+};
+
+window.checkSystemStatus = function () {
+  const status = document.getElementById("systemCardStatus");
+
+  if (status) {
+    status.textContent = "✓ Button Working!";
+  }
+};
+</script>
 </body>
 </html>
