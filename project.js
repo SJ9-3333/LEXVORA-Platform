@@ -1285,7 +1285,243 @@ function bindEvents() {
 
   $("deleteBtn").addEventListener("click", deleteProject);
 }
+// ==========================================
+// LEXVORA PLATFORM - FEATURE FUNCTIONALITY
+// ==========================================
 
+async function loadFeature(feature) {
+    if (!currentUser || !currentProject) return;
+
+    const title = document.getElementById("featureTitle");
+    const content = document.getElementById("featureContent");
+
+    if (!title || !content) return;
+
+    title.textContent =
+        feature.charAt(0).toUpperCase() + feature.slice(1);
+
+    content.innerHTML = `
+        <div class="feature-form">
+            <input id="featureInput"
+                placeholder="Enter ${feature} title">
+
+            <textarea id="featureBody"
+                placeholder="Write details..."></textarea>
+
+            <button id="addFeatureBtn">Add ${feature}</button>
+        </div>
+
+        <div id="featureRecords">Loading...</div>
+    `;
+
+    document.getElementById("addFeatureBtn")
+        .addEventListener("click", () => addFeature(feature));
+
+    await showFeatureRecords(feature);
+}
+
+async function addFeature(feature) {
+    const input = document.getElementById("featureInput");
+    const body = document.getElementById("featureBody");
+
+    const featureTitle = input.value.trim();
+    const featureBody = body.value.trim();
+
+    if (!featureTitle) {
+        alert("Please enter a title.");
+        return;
+    }
+
+    const { error } = await db
+        .from("project_features")
+        .insert({
+            project_id: currentProject.id,
+            user_id: currentUser.id,
+            feature: feature,
+            title: featureTitle,
+            body: featureBody
+        });
+
+    if (error) {
+        alert(error.message);
+        return;
+    }
+
+    input.value = "";
+    body.value = "";
+
+    await showFeatureRecords(feature);
+}
+
+async function showFeatureRecords(feature) {
+    const box = document.getElementById("featureRecords");
+
+    if (!box) return;
+
+    const { data, error } = await db
+        .from("project_features")
+        .select("*")
+        .eq("project_id", currentProject.id)
+        .eq("feature", feature)
+        .order("created_at", { ascending: false });
+
+    if (error) {
+        box.textContent = error.message;
+        return;
+    }
+
+    if (!data || data.length === 0) {
+        box.innerHTML = "<p>No records found.</p>";
+        return;
+    }
+
+    box.innerHTML = data.map(item => `
+        <div class="feature-record">
+            <h3>${escapeFeatureText(item.title)}</h3>
+            <p>${escapeFeatureText(item.body || "")}</p>
+            <small>Status: ${escapeFeatureText(item.status)}</small>
+
+            ${
+                item.user_id === currentUser.id
+                ? `<button onclick="deleteFeature('${item.id}','${feature}')">
+                    Delete
+                   </button>`
+                : ""
+            }
+        </div>
+    `).join("");
+}
+
+async function deleteFeature(id, feature) {
+    if (!confirm("Delete this record?")) return;
+
+    const { error } = await db
+        .from("project_features")
+        .delete()
+        .eq("id", id)
+        .eq("user_id", currentUser.id);
+
+    if (error) {
+        alert(error.message);
+        return;
+    }
+
+    await showFeatureRecords(feature);
+}
+
+function escapeFeatureText(value) {
+    return String(value).replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    })[char]);
+}
+
+// ==========================================
+// STARS
+// ==========================================
+
+async function toggleProjectStar() {
+    const { data: existing, error: findError } = await db
+        .from("project_stars")
+        .select("id")
+        .eq("project_id", currentProject.id)
+        .eq("user_id", currentUser.id)
+        .maybeSingle();
+
+    if (findError) {
+        alert(findError.message);
+        return;
+    }
+
+    if (existing) {
+        const { error } = await db
+            .from("project_stars")
+            .delete()
+            .eq("id", existing.id);
+
+        if (error) alert(error.message);
+    } else {
+        const { error } = await db
+            .from("project_stars")
+            .insert({
+                project_id: currentProject.id,
+                user_id: currentUser.id
+            });
+
+        if (error) alert(error.message);
+    }
+
+    await showStarCount();
+}
+
+async function showStarCount() {
+    const { count, error } = await db
+        .from("project_stars")
+        .select("*", { count: "exact", head: true })
+        .eq("project_id", currentProject.id);
+
+    if (!error) {
+        const button = document.querySelector('[data-feature="stars"]');
+        if (button) button.textContent = `⭐ Stars (${count || 0})`;
+    }
+}
+
+// ==========================================
+// FEATURE BUTTONS
+// ==========================================
+
+function bindFeatureButtons() {
+  bindFeatureButtons();
+    document.querySelectorAll("[data-feature]").forEach(button => {
+        button.addEventListener("click", async () => {
+            const feature = button.dataset.feature;
+
+            if (feature === "stars") {
+                await toggleProjectStar();
+                return;
+            }
+
+            if (feature === "search") {
+                const query = prompt("Search project records:");
+                if (query) await searchProjectRecords(query);
+                return;
+            }
+
+            await loadFeature(feature);
+        });
+    });
+
+    showStarCount();
+}
+
+// ==========================================
+// PROJECT SEARCH
+// ==========================================
+
+async function searchProjectRecords(query) {
+    const { data, error } = await db
+        .from("project_features")
+        .select("*")
+        .eq("project_id", currentProject.id)
+        .ilike("title", `%${query}%`);
+
+    if (error) {
+        alert(error.message);
+        return;
+    }
+
+    const content = document.getElementById("featureContent");
+
+    content.innerHTML = (data || []).map(item => `
+        <div class="feature-record">
+            <h3>${escapeFeatureText(item.title)}</h3>
+            <p>${escapeFeatureText(item.body || "")}</p>
+        </div>
+    `).join("") || "<p>No results found.</p>";
+}
 
 // ==========================================
 // START
