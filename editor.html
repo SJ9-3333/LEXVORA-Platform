@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fast Editor - LEXVORA Platform</title>
+
+<style>
+:root{
+--bg:#080d1e;
+--panel:#101832;
+--line:#26345f;
+--text:#f5f7ff;
+--muted:#aab6d8;
+--purple:#7138ff;
+--blue:#168cff;
+}
+*{box-sizing:border-box}
+body{
+margin:0;
+padding:20px;
+background:var(--bg);
+color:var(--text);
+font-family:Arial,sans-serif;
+}
+.container{max-width:1100px;margin:auto}
+.header{
+display:flex;
+justify-content:space-between;
+align-items:center;
+margin-bottom:25px;
+}
+a{color:#a78bff;text-decoration:none}
+.card{
+background:var(--panel);
+border:1px solid var(--line);
+border-radius:14px;
+padding:20px;
+}
+textarea{
+width:100%;
+height:450px;
+margin-top:15px;
+padding:15px;
+background:#080d1e;
+color:#13d6a0;
+border:1px solid var(--line);
+border-radius:10px;
+font-family:monospace;
+font-size:14px;
+resize:vertical;
+}
+button{
+padding:11px 20px;
+border:0;
+border-radius:8px;
+background:var(--purple);
+color:white;
+cursor:pointer;
+margin-top:12px;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<div class="header">
+<h2>⚡ Fast Editor</h2>
+<a href="project.html">← Back to Project</a>
+</div>
+
+<div class="card">
+<h3>Online Code Editor</h3>
+<p style="color:#aab6d8">
+Write and edit your code here.
+</p>
+
+<textarea id="editor" placeholder="Write your HTML, CSS or JavaScript code here..."></textarea>
+
+<br>
+
+<button onclick="saveCode()">Save Code</button>
+<button onclick="previewCode()">Preview</button>
+
+<p id="status"></p>
+
+<iframe id="preview"
+style="width:100%;height:400px;margin-top:20px;background:white;border:0;border-radius:10px">
+</iframe>
+</div>
+
+</div>
+
+<script>
+function saveCode(){
+localStorage.setItem("lexvora_editor_code",
+document.getElementById("editor").value);
+
+document.getElementById("status").textContent="✓ Code saved locally!";
+}
+
+function previewCode(){
+const code=document.getElementById("editor").value;
+document.getElementById("preview").srcdoc=code;
+}
+
+document.getElementById("editor").value=
+localStorage.getItem("lexvora_editor_code") || "";
+</script>
+
+</body>
+</html>
