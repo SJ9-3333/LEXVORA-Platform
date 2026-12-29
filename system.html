@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>System Status - LEXVORA Platform</title>
+
+<style>
+:root{
+  --bg:#080d1e;
+  --panel:#101832;
+  --line:#26345f;
+  --text:#f5f7ff;
+  --muted:#aab6d8;
+  --purple:#7138ff;
+  --blue:#168cff;
+  --green:#13d6a0;
+}
+
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  padding:20px;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Arial,sans-serif;
+}
+
+.container{
+  max-width:900px;
+  margin:auto;
+}
+
+.header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:12px;
+  margin-bottom:25px;
+}
+
+a{
+  color:#a78bff;
+  text-decoration:none;
+}
+
+.card{
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:22px;
+  margin-bottom:18px;
+}
+
+.status-row{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  padding:17px;
+  margin-top:12px;
+  background:#080d1e;
+  border:1px solid var(--line);
+  border-radius:10px;
+}
+
+.status{
+  color:var(--muted);
+}
+
+button{
+  padding:12px 20px;
+  border:0;
+  border-radius:8px;
+  background:var(--purple);
+  color:white;
+  cursor:pointer;
+}
+
+#lastCheck{
+  color:var(--muted);
+  margin-top:15px;
+}
+
+@media(max-width:600px){
+  body{padding:12px}
+  .card{padding:15px}
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <div class="header">
+    <h2>✓ System Status</h2>
+    <a href="project.html">← Back to Project</a>
+  </div>
+
+  <div class="card">
+
+    <h3>LEXVORA Platform Health</h3>
+
+    <div class="status-row">
+      <span>Website</span>
+      <span class="status" id="websiteStatus">Checking...</span>
+    </div>
+
+    <div class="status-row">
+      <span>JavaScript</span>
+      <span class="status" id="jsStatus">Checking...</span>
+    </div>
+
+    <div class="status-row">
+      <span>Supabase Connection</span>
+      <span class="status" id="supabaseStatus">Checking...</span>
+    </div>
+
+    <div class="status-row">
+      <span>Login Session</span>
+      <span class="status" id="loginStatus">Checking...</span>
+    </div>
+
+    <div class="status-row">
+      <span>Cloud Storage</span>
+      <span class="status" id="storageStatus">Checking...</span>
+    </div>
+
+    <br>
+
+    <button onclick="checkSystem()">Check Again</button>
+
+    <p id="lastCheck"></p>
+
+  </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+// ======================================
+// SUPABASE CONFIGURATION
+// ======================================
+
+window.SUPABASE_URL = "PASTE_YOUR_SUPABASE_URL_HERE";
+window.SUPABASE_KEY = "PASTE_YOUR_SUPABASE_PUBLISHABLE_KEY_HERE";
+
+// ======================================
+// STATUS HELPER
+// ======================================
+
+function setStatus(id,message,success){
+
+  const element = document.getElementById(id);
+
+  element.textContent = message;
+
+  element.style.color = success
+    ? "#13d6a0"
+    : "#ff6868";
+
+}
+
+// ======================================
+// SYSTEM CHECK
+// ======================================
+
+async function checkSystem(){
+
+  setStatus("websiteStatus","✓ Online",true);
+
+  setStatus("jsStatus","✓ Working",true);
+
+  setStatus("supabaseStatus","Checking...",false);
+
+  setStatus("loginStatus","Checking...",false);
+
+  setStatus("storageStatus","Checking...",false);
+
+  try{
+
+    if(
+      !window.SUPABASE_URL ||
+      window.SUPABASE_URL.includes("PASTE_") ||
+      !window.SUPABASE_KEY ||
+      window.SUPABASE_KEY.includes("PASTE_")
+    ){
+      throw new Error("Supabase configuration missing");
+    }
+
+    const client = window.supabase.createClient(
+      window.SUPABASE_URL,
+      window.SUPABASE_KEY
+    );
+
+    const {data,error} = await client.auth.getUser();
+
+    if(error) throw error;
+
+    setStatus("supabaseStatus","✓ Connected",true);
+
+    if(!data.user){
+
+      setStatus("loginStatus","Login Required",false);
+
+      setStatus("storageStatus","Login Required",false);
+
+      return;
+    }
+
+    setStatus("loginStatus","✓ Logged In",true);
+
+    const {error:storageError} = await client.storage
+      .from("project-files")
+      .list(data.user.id,{limit:1});
+
+    if(storageError) throw storageError;
+
+    setStatus("storageStatus","✓ Available",true);
+
+  }
+  catch(error){
+
+    console.error(error);
+
+    setStatus(
+      "supabaseStatus",
+      "⚠ Connection Error",
+      false
+    );
+
+    if(error.message === "Supabase configuration missing"){
+      setStatus("supabaseStatus","⚠ Add Supabase Keys",false);
+    }
+
+    setStatus("storageStatus","⚠ Not Verified",false);
+
+  }
+  finally{
+
+    document.getElementById("lastCheck").textContent =
+      "Last checked: " + new Date().toLocaleString();
+
+  }
+
+}
+
+// ======================================
+// START
+// ======================================
+
+checkSystem();
+
+</script>
+
+</body>
+</html>
