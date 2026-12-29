@@ -988,12 +988,14 @@ window.SUPABASE_KEY = "sb_publishable_7b3ZgZVgL33jdsCJKwYjKg_hheM1TBF";
 <script>
 document.addEventListener("DOMContentLoaded", function () {
   const helpButtons = document.querySelectorAll(
-    '[id*="help"], [class*="help"]'
+    '[id*="help" i], [class*="help" i]'
   );
 
   helpButtons.forEach(button => {
-    button.addEventListener("click", function () {
-      window.location.href = "help.html";
+    button.addEventListener("click", function (e) {
+      e.preventDefault();
+      window.location.href =
+        "https://sj9-3333.github.io/LEXVORA-Platform/help.html";
     });
   });
 });
