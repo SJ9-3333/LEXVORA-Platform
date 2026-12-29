@@ -730,7 +730,11 @@ main{min-width:0}
     <a class="nav" href="history.html" style="text-decoration:none">◷ History</a>
     <a class="nav" href="settings.html" style="text-decoration:none">⚙️ Settings</a>
 
-    <button class="nav" data-view="Help & Support">☏ Help & Support</button>
+    <a class="nav"
+   href="help.html"
+   style="text-decoration:none">
+   ☏ Help & Support
+    </a>
   </nav>
 
   <div class="pro-card">
@@ -985,20 +989,6 @@ window.SUPABASE_KEY = "sb_publishable_7b3ZgZVgL33jdsCJKwYjKg_hheM1TBF";
 
 <!-- MAIN JAVASCRIPT -->
 <script src="script.js"></script>
-<script>
-document.addEventListener("DOMContentLoaded", function () {
-  const helpButtons = document.querySelectorAll(
-    '[id*="help" i], [class*="help" i]'
-  );
 
-  helpButtons.forEach(button => {
-    button.addEventListener("click", function (e) {
-      e.preventDefault();
-      window.location.href =
-        "https://sj9-3333.github.io/LEXVORA-Platform/help.html";
-    });
-  });
-});
-</script>
 </body>
 </html>
