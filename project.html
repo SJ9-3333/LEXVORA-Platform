@@ -494,7 +494,62 @@ window.SUPABASE_KEY = "sb_publishable_7b3ZgZVgL33jdsCJKwYjKg_hheM1TBF";
 
 <!-- PROJECT JAVASCRIPT -->
 <script src="project.js"></script>
+<script>
+function openFastEditor() {
+  const editor = document.getElementById("editorSection");
 
+  if (editor) {
+    editor.scrollIntoView({ behavior: "smooth" });
+    document.getElementById("codeEditor")?.focus();
+  }
+}
+
+function openCloudStorage() {
+  const upload = document.getElementById("zipInput");
+
+  if (upload) {
+    upload.click();
+  } else {
+    alert("ZIP Upload option not found!");
+  }
+}
+
+async function checkSystemStatus() {
+  const status = document.getElementById("systemCardStatus");
+
+  status.textContent = "Checking...";
+
+  try {
+    const client = window.supabase.createClient(
+      window.SUPABASE_URL,
+      window.SUPABASE_KEY
+    );
+
+    const { data, error } = await client.auth.getUser();
+
+    if (error) throw error;
+
+    if (!data.user) {
+      status.textContent = "⚠ Login Required";
+      return;
+    }
+
+    const { error: storageError } = await client.storage
+      .from("project-files")
+      .list(data.user.id, { limit: 1 });
+
+    if (storageError) throw storageError;
+
+    status.textContent = "✓ System Online";
+
+  } catch (error) {
+    status.textContent = "⚠ Connection Error";
+    console.error(error);
+  }
+}
+
+document.addEventListener("DOMContentLoaded", checkSystemStatus);
+</script>
 <!-- VISIBILITY SCRIPT -->
 <script>
 document.addEventListener("DOMContentLoaded", async function(){
