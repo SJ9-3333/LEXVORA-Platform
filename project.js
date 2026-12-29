@@ -1920,7 +1920,70 @@ window.deleteSelectedFile = deleteSelectedFile;
 window.saveCurrentFile = saveCurrentFile;
 window.saveProject = saveProject;
 window.renameProject = renameProject;
+// ==========================================
+// LEXVORA BOTTOM INFO CARDS
+// ==========================================
 
+function openFastEditor() {
+  const editor = document.getElementById("editorSection");
+
+  if (editor) {
+    editor.scrollIntoView({ behavior: "smooth" });
+    document.getElementById("codeEditor")?.focus();
+  } else {
+    alert("Code Editor not found!");
+  }
+}
+
+function openCloudStorage() {
+  const upload = document.getElementById("zipInput");
+
+  if (upload) {
+    upload.click();
+  } else {
+    alert("ZIP Upload option not found!");
+  }
+}
+
+async function checkSystemStatus() {
+  const status = document.getElementById("systemCardStatus");
+
+  if (!status) return;
+
+  status.textContent = "Checking...";
+
+  try {
+    const client = window.supabase.createClient(
+      window.SUPABASE_URL,
+      window.SUPABASE_KEY
+    );
+
+    const { data, error } = await client.auth.getUser();
+
+    if (error) throw error;
+
+    if (!data.user) {
+      status.textContent = "Login Required";
+      return;
+    }
+
+    const { error: storageError } = await client.storage
+      .from("project-files")
+      .list(data.user.id, { limit: 1 });
+
+    if (storageError) throw storageError;
+
+    status.textContent = "✓ System Online";
+
+  } catch (error) {
+    console.error(error);
+    status.textContent = "⚠ Connection Error";
+  }
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  checkSystemStatus();
+});
 // ==========================================
 // PAGE START
 // ==========================================
