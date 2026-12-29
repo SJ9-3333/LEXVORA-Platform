@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Cloud Storage - LEXVORA Platform</title>
+
+<style>
+:root{
+  --bg:#080d1e;
+  --panel:#101832;
+  --line:#26345f;
+  --text:#f5f7ff;
+  --muted:#aab6d8;
+  --purple:#7138ff;
+  --blue:#168cff;
+  --green:#13d6a0;
+}
+
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  padding:20px;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Arial,sans-serif;
+}
+
+.container{
+  max-width:1000px;
+  margin:auto;
+}
+
+.header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:12px;
+  margin-bottom:25px;
+}
+
+a{
+  color:#a78bff;
+  text-decoration:none;
+}
+
+.card{
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:22px;
+  margin-bottom:18px;
+}
+
+.upload-area{
+  border:2px dashed var(--blue);
+  border-radius:12px;
+  padding:35px 15px;
+  text-align:center;
+  cursor:pointer;
+}
+
+.upload-area:hover{
+  background:#131d3b;
+}
+
+button{
+  padding:12px 20px;
+  border:0;
+  border-radius:8px;
+  background:var(--purple);
+  color:white;
+  cursor:pointer;
+}
+
+button:disabled{
+  opacity:.5;
+  cursor:not-allowed;
+}
+
+input[type=file]{display:none}
+
+#fileName{
+  color:var(--green);
+  margin-top:15px;
+}
+
+#status{
+  color:var(--muted);
+  margin-top:15px;
+  overflow-wrap:anywhere;
+}
+
+.file-list{
+  padding:12px;
+  background:#080d1e;
+  border:1px solid var(--line);
+  border-radius:8px;
+  margin-top:10px;
+  overflow-wrap:anywhere;
+}
+
+@media(max-width:600px){
+  body{padding:12px}
+  .card{padding:15px}
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <div class="header">
+    <h2>☁ Cloud Storage</h2>
+    <a href="project.html">← Back to Project</a>
+  </div>
+
+  <div class="card">
+
+    <h3>Upload Project ZIP</h3>
+
+    <p style="color:var(--muted)">
+      Select a ZIP file to upload it securely to your LEXVORA storage.
+    </p>
+
+    <label class="upload-area" for="zipFile">
+      <h3>☁ Select ZIP File</h3>
+      <p>Click here to choose your project ZIP</p>
+    </label>
+
+    <input type="file" id="zipFile" accept=".zip">
+
+    <p id="fileName">No file selected</p>
+
+    <button id="uploadBtn" onclick="uploadFile()">
+      Upload to Cloud
+    </button>
+
+    <p id="status">Waiting for file...</p>
+
+  </div>
+
+  <div class="card">
+
+    <h3>Storage Information</h3>
+
+    <div class="file-list">
+      Bucket: project-files
+    </div>
+
+    <div class="file-list">
+      Storage: Private
+    </div>
+
+    <div class="file-list" id="accountStatus">
+      Account: Checking...
+    </div>
+
+  </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+// ======================================
+// SUPABASE CONFIGURATION
+// ======================================
+
+window.SUPABASE_URL = "PASTE_YOUR_SUPABASE_URL_HERE";
+window.SUPABASE_KEY = "PASTE_YOUR_SUPABASE_PUBLISHABLE_KEY_HERE";
+
+const client = window.supabase.createClient(
+  window.SUPABASE_URL,
+  window.SUPABASE_KEY
+);
+
+// ======================================
+// CHECK LOGIN
+// ======================================
+
+let currentUser = null;
+
+async function checkLogin(){
+
+  const {data,error} = await client.auth.getUser();
+
+  if(error || !data.user){
+    document.getElementById("accountStatus").textContent =
+      "Account: Login required";
+
+    return false;
+  }
+
+  currentUser = data.user;
+
+  document.getElementById("accountStatus").textContent =
+    "Account: Connected ✓";
+
+  return true;
+}
+
+// ======================================
+// SELECT FILE
+// ======================================
+
+const zipInput = document.getElementById("zipFile");
+
+zipInput.addEventListener("change",function(){
+
+  const file = this.files[0];
+
+  if(!file) return;
+
+  document.getElementById("fileName").textContent =
+    "Selected: " + file.name;
+
+  document.getElementById("status").textContent =
+    "Ready to upload";
+
+});
+
+// ======================================
+// UPLOAD ZIP
+// ======================================
+
+async function uploadFile(){
+
+  const status = document.getElementById("status");
+  const button = document.getElementById("uploadBtn");
+
+  try{
+
+    button.disabled = true;
+
+    status.textContent = "Checking account...";
+
+    const loggedIn = await checkLogin();
+
+    if(!loggedIn){
+      status.textContent = "Please login first.";
+      return;
+    }
+
+    const file = zipInput.files[0];
+
+    if(!file){
+      status.textContent = "Please select a ZIP file.";
+      return;
+    }
+
+    if(!file.name.toLowerCase().endsWith(".zip")){
+      status.textContent = "Only ZIP files are allowed.";
+      return;
+    }
+
+    const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+
+    const filePath =
+      currentUser.id + "/" +
+      Date.now() + "_" + safeName;
+
+    status.textContent = "Uploading...";
+
+    const {data,error} = await client.storage
+      .from("project-files")
+      .upload(filePath,file,{
+        cacheControl:"3600",
+        upsert:false
+      });
+
+    if(error) throw error;
+
+    status.textContent =
+      "✓ Upload successful: " + data.path;
+
+  }
+  catch(error){
+
+    console.error(error);
+
+    status.textContent =
+      "Upload failed: " + error.message;
+
+  }
+  finally{
+
+    button.disabled = false;
+
+  }
+
+}
+
+// ======================================
+// START
+// ======================================
+
+checkLogin();
+
+</script>
+
+</body>
+</html>
