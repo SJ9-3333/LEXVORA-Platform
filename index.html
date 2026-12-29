@@ -1,86 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="LEXVORA Platform - Upload, manage and share your projects.">
+<title>LEXVORA Platform</title>
+<link rel="stylesheet" href="style.css">
+
+<style>
+:root{
+  --bg:#080d1e;--panel:#101832;--panel2:#131d3b;--line:#26345f;
+  --text:#f5f7ff;--muted:#aab6d8;--purple:#7138ff;--blue:#168cff;
+  --green:#13d6a0;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
+body{overflow-x:hidden}
+button,input{font:inherit}
+button{cursor:pointer}
+.app{display:grid;grid-template-columns:236px minmax(0,1fr);min-height:100vh;background:var(--bg)}
+.app>aside{
+  width:236px;min-height:100vh;position:sticky;top:0;align-self:start;
+  padding:18px 15px;background:#0b1229;border-right:1px solid var(--line);
+  display:flex;flex-direction:column;gap:22px;z-index:5
+}
+.brand{
+  min-height:116px;padding:0 0 17px;border-bottom:1px solid #202d50;
+  display:flex;align-items:center;justify-content:center
+}
+.brand img{display:block;width:178px;height:112px;object-fit:contain;object-position:center}
+nav{display:flex;flex-direction:column;gap:8px}
+.nav{
+  width:100%;min-height:43px;padding:12px 13px;border:0;border-radius:10px;
+  display:flex;align-items:center;text-align:left;background:transparent;
+  color:#c4cde4;font-size:14px;font-weight:600;transition:.18s
+}
+.nav:hover{background:#172347;color:#fff}
+.nav.active{background:linear-gradient(110deg,#7138ff,#4a28c9);color:white;box-shadow:0 5px 18px #7138ff35}
+.pro-card{
+  margin-top:auto;padding:16px;border:1px solid #293966;border-radius:13px;
+  background:linear-gradient(145deg,#171d4b,#111a36);text-align:center
+}
+.pro-card .big{font-size:28px;margin-bottom:8px}
+.pro-card strong{display:block;font-size:14px}
+.pro-card p{font-size:12px;color:var(--muted);line-height:1.5}
+.btn{
+  border:0;border-radius:9px;padding:11px 16px;color:#fff;font-weight:700;
+  background:linear-gradient(110deg,var(--purple),#245bdb);box-shadow:0 5px 16px #7138ff30
+}
+.btn:hover{filter:brightness(1.12)}
+.pro-card .btn{width:100%;font-size:12px}
+main{min-width:0}
+.topbar{
+  min-height:70px;padding:12px 25px;background:#0a1126;border-bottom:1px solid var(--line);
+  display:flex;align-items:center;justify-content:space-between;gap:18px
+}
+.search{
+  width:min(460px,52%);height:43px;padding:0 15px;border:1px solid #29375f;
+  border-radius:24px;background:#111b38;display:flex;align-items:center;gap:10px;color:#91a0c7
+}
+.search>span{font-size:22px}
+.search input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:white;font-size:14px}
+.search input::placeholder{color:#7f8bad}
+.user{display:flex;align-items:center;justify-content:flex-end;gap:12px;white-space:nowrap;font-size:13px}
+.avatar{
+  width:36px;height:36px;border-radius:50%;display:grid;place-items:center;
+  background:#294777;color:#fff;font-weight:700
+}
+.username{font-weight:700;color:#dce5ff}
+.login-btn,#logoutBtn{
+  padding:10px 14px;border:0;border-radius:8px;background:linear-gradient(110deg,var(--purple),var(--blue));
+  color:#fff;text-decoration:none;font-weight:700;font-size:12px
+}
+#logoutBtn{background:#172344;border:1px solid var(--line)}
+[hidden]{display:none!important}
+.content{max-width:1600px;margin:0 auto;padding:22px 25px 30px}
+.hero{
+  min-height:205px;padding:28px 32px;border:1px solid #29386c;border-radius:18px;
+  background:radial-gradient(ellipse at 82% 45%,#163c86 0%,#111b52 35%,#171039 100%);
+  display:flex;align-items:center;justify-content:space-between;gap:20px;overflow:hidden;
+  box-shadow:0 10px 30px #0002
+}
+.hero>div:first-child{max-width:590px;position:relative;z-index:1}
+.hero h1{font-size:28px;margin:0 0 12px;font-weight:800}
+.hero p{max-width:500px;margin:0 0 20px;color:#c0c9e5;line-height:1.55;font-size:15px}
+.hero-art{
+  flex:0 0 250px;height:150px;display:grid;place-items:center;position:relative;
+  font-size:104px;color:#8bdcff;filter:drop-shadow(0 0 22px #168cff99)
+}
+.hero-art:before{content:"";position:absolute;width:185px;height:110px;border-radius:50%;background:#168cff35;filter:blur(28px)}
+.hero-art:after{content:"</>";position:absolute;right:4px;top:8px;font-size:17px;color:#c5a6ff;text-shadow:0 0 12px #7138ff}
+.quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin-top:20px}
+.quick-card{
+  min-height:76px;padding:15px 19px;border:1px solid #29375f;border-radius:14px;
+  background:linear-gradient(110deg,#111b37,#121a35);color:var(--text);
+  display:flex;align-items:center;gap:15px;text-align:left;transition:.18s
+}
+.quick-card:hover{border-color:#536dc1;transform:translateY(-2px);background:#172347}
+.qico{font-size:31px;min-width:35px;text-align:center}
+.quick-card strong{display:block;font-size:14px;margin-bottom:5px}
+.quick-card small{display:block;color:var(--muted);font-size:12px}
+.ad-container{
+  width:100%;min-height:110px;margin:22px 0;padding:15px;box-sizing:border-box;
+  border:1px dashed #34446f;border-radius:14px;background:rgba(16,24,50,.65);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center
+}
+.ad-label{font-size:10px;color:#aab6d8;letter-spacing:2px}
+.ad-placeholder{color:#7785a9;font-size:13px}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.stat{
+  min-height:86px;padding:16px 19px;border:1px solid #29375f;border-radius:14px;
+  background:linear-gradient(110deg,#111b37,#121a35);display:flex;align-items:center;gap:17px
+}
+.sico{font-size:31px}
+.stat strong{display:block;font-size:24px;margin-bottom:3px}
+.stat small{color:var(--muted);font-size:12px}
+.lower{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(230px,1fr);gap:15px;margin-top:20px}
+.projects,.side-card{
+  min-width:0;padding:17px;border:1px solid #29375f;border-radius:15px;background:#101832
+}
+.section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.section-head h2{font-size:18px;margin:0}
+.text-btn{border:0;background:transparent;color:#9eaff0;font-size:12px;font-weight:700}
+.project-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.project-card,.project-item{
+  min-width:0;overflow:hidden;border:1px solid #29375f;border-radius:12px;background:#0c1530
+}
+.project-card .project-cover,.project-item .project-cover{
+  min-height:118px;display:grid;place-items:center;font-size:43px;
+  background:linear-gradient(115deg,#164b9a,#39218a)
+}
+.project-card .project-details,.project-item .project-details{padding:12px}
+.project-card h3,.project-item h3{font-size:14px;margin:0 0 7px;overflow-wrap:anywhere}
+.project-card small,.project-item small{font-size:11px;color:var(--muted)}
+.empty{display:none;padding:28px;text-align:center;color:var(--muted);font-size:13px}
+.right-col{display:flex;flex-direction:column;gap:15px}
+.side-card h3{font-size:14px;margin:0 0 17px}
+.usage-line{display:flex;justify-content:space-between;gap:8px;font-size:12px;margin-bottom:9px}
+.bar{height:8px;border-radius:20px;background:#26345f;overflow:hidden;margin-bottom:12px}
+.bar span{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,var(--purple),var(--blue))}
+.side-card>small{font-size:11px;color:var(--muted)}
+.activity-item{display:flex;gap:10px;align-items:flex-start;font-size:12px}
+.activity-item small{display:block;margin-top:5px;color:var(--muted);font-size:11px}
+@media(max-width:900px){
+  .app{grid-template-columns:205px minmax(0,1fr)}
+  .app>aside{width:205px;padding:15px 11px}
+  .content{padding:17px}
+  .topbar{padding:11px 16px}
+  .lower{grid-template-columns:1fr}
+  .right-col{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:620px){
+  .app{grid-template-columns:1fr}
+  .app>aside{position:relative;width:100%;min-height:auto;padding:10px 12px;gap:10px}
+  .brand{min-height:76px;padding:0 0 8px}
+  .brand img{width:140px;height:75px}
+  nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+  .nav{min-height:38px;padding:9px;font-size:12px}
+  .pro-card{display:none}
+  .topbar{padding:10px 12px;flex-wrap:wrap}
+  .search{width:100%;order:2}
+  .user{width:100%;justify-content:space-between;gap:7px}
+  .content{padding:12px}
+  .hero{min-height:175px;padding:20px}
+  .hero h1{font-size:22px}
+  .hero p{font-size:13px}
+  .hero-art{flex-basis:95px;height:110px;font-size:65px}
+  .quick{gap:9px}
+  .quick-card{padding:12px;min-height:72px;gap:8px}
+  .qico{font-size:24px;min-width:27px}
+  .quick-card strong{font-size:12px}
+  .quick-card small{font-size:10px}
+  .ad-container{min-height:90px;margin:15px 0}
+  .stats{gap:9px}
+  .stat{padding:12px;min-height:75px;gap:10px}
+  .sico{font-size:24px}
+  .stat strong{font-size:19px}
+  .stat small{font-size:10px}
+  .project-grid{gap:9px}
+  .project-card .project-cover,.project-item .project-cover{min-height:90px}
+  .right-col{grid-template-columns:1fr}
+}
+</style>
+</head>
+
+<body>
+<div class="app">
+
+<aside>
+  <div class="brand">
+    <img src="LEXVORA-sidebar-logo.png" alt="LEXVORA Platform">
+  </div>
+
+  <nav>
+    <button class="nav active" data-view="Dashboard">⌂ Dashboard</button>
+    <button class="nav" data-view="My Projects">📁 My Projects</button>
+    <button class="nav" id="uploadNav">☁️ Upload Project</button>
+    <button class="nav" data-view="Public Projects">🌐 Public Projects</button>
+    <button class="nav" data-view="Premium Plans">👑 Premium Plans</button>
+    <button class="nav" data-view="Git Hosting">🌿 Git Hosting</button>
+    <a class="nav" href="account.html" style="text-decoration:none">👤 Account</a>
+    <a class="nav" href="history.html" style="text-decoration:none">◷ History</a>
+    <a class="nav" href="settings.html" style="text-decoration:none">⚙️ Settings</a>
+    <button class="nav" data-view="Help & Support">☏ Help & Support</button>
+  </nav>
+
+  <div class="pro-card">
+    <div class="big">🚀</div>
+    <strong>Upgrade to Pro</strong>
+    <p>Get more storage and project space.</p>
+    <button class="btn" id="plansBtn">View Plans →</button>
+  </div>
+</aside>
+
+<main>
+<header class="topbar">
+  <label class="search">
+    <span>⌕</span>
+    <input id="searchInput" type="search" placeholder="Search projects...">
+  </label>
+
+  <div class="user">
+    <span>🔔</span>
+    <span class="avatar" id="userAvatar">👤</span>
+    <span class="username" id="userName">My Account ▾</span>
+    <a href="auth.html" class="login-btn" id="loginBtn">Login / Sign Up</a>
+    <button id="logoutBtn" hidden>Logout</button>
+  </div>
+</header>
+
+<div class="content">
+<section class="hero">
+  <div>
+    <h1>Welcome Back! 👋</h1>
+    <p>Upload, manage and share your code projects with the world.</p>
+    <button class="btn" id="createBtn">＋ Create New Project →</button>
+  </div>
   <div class="hero-art" aria-hidden="true">
-    <svg viewBox="0 0 320 200" width="100%" height="100%" role="presentation">
+    <svg viewBox="0 0 300 190" role="presentation">
       <defs>
-        <linearGradient id="neonGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stop-color="#22d3ee"/>
-          <stop offset="50%" stop-color="#8b5cf6"/>
-          <stop offset="100%" stop-color="#ec4899"/>
+        <linearGradient id="screenGlow" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#20d8ff"/><stop offset="1" stop-color="#7b42ff"/>
         </linearGradient>
-        <linearGradient id="screenBg" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stop-color="#0f172a"/>
-          <stop offset="100%" stop-color="#1e1b4b"/>
+        <linearGradient id="baseGlow" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#168cff"/><stop offset=".55" stop-color="#8a55ff"/><stop offset="1" stop-color="#24dcff"/>
         </linearGradient>
-        <linearGradient id="deckGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-          <stop offset="0%" stop-color="#1e293b"/>
-          <stop offset="50%" stop-color="#312e81"/>
-          <stop offset="100%" stop-color="#1e293b"/>
-        </linearGradient>
-        <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
-          <feGaussianBlur stdDeviation="5" result="blur"/>
-          <feMerge>
-            <feMergeNode in="blur"/>
-            <feMergeNode in="SourceGraphic"/>
-          </feMerge>
-        </filter>
+        <filter id="neon"><feGaussianBlur stdDeviation="5" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
       </defs>
-
-      <!-- Ambient Glow -->
-      <ellipse cx="160" cy="115" rx="105" ry="50" fill="#7c3aed" opacity="0.22" filter="url(#glow)"/>
-
-      <!-- Left Floating Hologram Window -->
-      <g transform="translate(18, 38)" filter="url(#glow)">
-        <rect x="0" y="0" width="56" height="40" rx="7" fill="#0f172a" fill-opacity="0.85" stroke="#22d3ee" stroke-width="1.5"/>
-        <circle cx="9" cy="8" r="2" fill="#f43f5e"/>
-        <circle cx="15" cy="8" r="2" fill="#fbbf24"/>
-        <circle cx="21" cy="8" r="2" fill="#34d399"/>
-        <line x1="9" y1="18" x2="36" y2="18" stroke="#22d3ee" stroke-width="2.5" stroke-linecap="round"/>
-        <line x1="9" y1="25" x2="45" y2="25" stroke="#a78bfa" stroke-width="2.5" stroke-linecap="round"/>
-        <line x1="9" y1="32" x2="28" y2="32" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round"/>
+      <g filter="url(#neon)" stroke="url(#screenGlow)" stroke-width="3" stroke-linejoin="round">
+        <path d="M76 28 Q76 20 86 20 H220 Q230 20 230 30 V117 H76 Z" fill="#101d50"/>
+        <path d="M87 32 H219 V105 H87 Z" fill="#0a1435" stroke="#247dff" stroke-width="1.5"/>
+        <path d="M101 51 H164 M101 64 H190 M101 77 H151" stroke="#32dfff" stroke-width="4" stroke-linecap="round"/>
+        <path d="M170 51 L184 64 L170 77" fill="none" stroke="#b48aff" stroke-width="3"/>
+        <path d="M76 117 H230 L255 139 Q258 144 248 146 H55 Q45 144 50 139 Z" fill="#18275e" stroke="url(#baseGlow)" stroke-width="3"/>
+        <path d="M116 125 H190 L198 135 H108 Z" fill="#203d83" stroke="#4bbdff" stroke-width="1.5"/>
       </g>
-
-      <!-- Right Floating Hologram Window -->
-      <g transform="translate(244, 28)" filter="url(#glow)">
-        <rect x="0" y="0" width="58" height="44" rx="7" fill="#0f172a" fill-opacity="0.85" stroke="#a855f7" stroke-width="1.5"/>
-        <text x="14" y="27" fill="#38bdf8" font-family="monospace" font-size="15" font-weight="bold">&lt;/&gt;</text>
+      <g fill="none" stroke="#a77aff" stroke-width="2" opacity=".9">
+        <rect x="25" y="51" width="34" height="26" rx="5"/><path d="M33 59 H51 M33 66 H46"/>
+        <rect x="242" y="43" width="34" height="27" rx="5"/><path d="M250 51 H268 M250 59 H263"/>
+        <path d="M39 111 l8 -8 l8 8 M254 101 l7 -7 l7 7"/>
       </g>
-
-      <!-- Main 3D Laptop Screen -->
-      <g filter="url(#glow)">
-        <rect x="82" y="24" width="156" height="98" rx="10" fill="url(#screenBg)" stroke="url(#neonGrad)" stroke-width="3"/>
-        <!-- Inner Display -->
-        <rect x="91" y="33" width="138" height="80" rx="5" fill="#090d24" stroke="#3b82f6" stroke-width="1" stroke-opacity="0.6"/>
-        
-        <!-- Top Window Dots -->
-        <circle cx="101" cy="42" r="2.2" fill="#ef4444"/>
-        <circle cx="108" cy="42" r="2.2" fill="#f59e0b"/>
-        <circle cx="115" cy="42" r="2.2" fill="#10b981"/>
-
-        <!-- Neon Code Lines inside Screen -->
-        <line x1="102" y1="56" x2="152" y2="56" stroke="#22d3ee" stroke-width="3.5" stroke-linecap="round"/>
-        <line x1="110" y1="67" x2="185" y2="67" stroke="#c084fc" stroke-width="3.5" stroke-linecap="round"/>
-        <line x1="110" y1="78" x2="168" y2="78" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round"/>
-        <line x1="102" y1="89" x2="140" y2="89" stroke="#f472b6" stroke-width="3.5" stroke-linecap="round"/>
-        <line x1="102" y1="100" x2="176" y2="100" stroke="#34d399" stroke-width="3.5" stroke-linecap="round"/>
-
-        <!-- Floating Code Brackets Badge -->
-        <rect x="186" y="48" width="32" height="24" rx="5" fill="#1e1b4b" stroke="#22d3ee" stroke-width="1.5"/>
-        <text x="193" y="64" fill="#22d3ee" font-family="monospace" font-size="12" font-weight="bold">{}</text>
-      </g>
-
-      <!-- 3D Laptop Base / Keyboard Deck -->
-      <g filter="url(#glow)">
-        <polygon points="82,122 238,122 264,148 56,148" fill="url(#deckGrad)" stroke="url(#neonGrad)" stroke-width="2.5" stroke-linejoin="round"/>
-        <!-- Glowing Keyboard Grid -->
-        <polygon points="95,127 225,127 236,138 84,138" fill="#0f172a" stroke="#6366f1" stroke-width="1"/>
-        <!-- Touchpad -->
-        <polygon points="142,140 178,140 181,145 139,145" fill="#1e293b" stroke="#22d3ee" stroke-width="1"/>
-        <!-- Front Lip -->
-        <path d="M56 148 Q160 155 264 148 L258 153 Q160 160 62 153 Z" fill="url(#neonGrad)"/>
-      </g>
-
-      <!-- Floating Tech Particles -->
-      <circle cx="48" cy="112" r="3" fill="#22d3ee"/>
-      <circle cx="275" cy="105" r="3.5" fill="#a855f7"/>
-      <circle cx="160" cy="12" r="2.5" fill="#38bdf8"/>
+      <circle cx="235" cy="155" r="4" fill="#27dfff"/><circle cx="67" cy="25" r="3" fill="#b98cff"/>
     </svg>
   </div>
+</section>
+
+<section class="quick">
+  <button class="quick-card" id="uploadBtn">
+    <span class="qico">☁️</span><span><strong>Upload ZIP File</strong><small>Choose a ZIP file</small></span>
+  </button>
+  <button class="quick-card" id="createQuick">
+    <span class="qico">📂</span><span><strong>Create Project</strong><small>Start a new project</small></span>
+  </button>
+  <button class="quick-card" data-view="Public Projects">
+    <span class="qico">🌐</span><span><strong>Browse Projects</strong><small>Explore public projects</small></span>
+  </button>
+  <button class="quick-card" data-view="Premium Plans">
+    <span class="qico">👑</span><span><strong>Upgrade Plan</strong><small>Explore premium features</small></span>
+  </button>
+</section>
+
+<section class="ad-container" id="adSpace">
+  <span class="ad-label">ADVERTISEMENT</span>
+  <div class="ad-placeholder">Advertisement space — Ads will appear here later.</div>
+</section>
+
+<section class="stats">
+  <div class="stat"><span class="sico">📁</span><div><strong id="projectCount">0</strong><small>Total Projects</small></div></div>
+  <div class="stat"><span class="sico">👥</span><div><strong>1</strong><small>Account</small></div></div>
+  <div class="stat"><span class="sico">☁️</span><div><strong>0 MB</strong><small>Storage Used</small></div></div>
+  <div class="stat"><span class="sico">⬇️</span><div><strong>0</strong><small>Downloads</small></div></div>
+</section>
+
+<section class="lower">
+  <div class="projects">
+    <div class="section-head">
+      <h2>📁 My Projects</h2>
+      <button class="text-btn" id="viewAll">View All →</button>
+    </div>
+    <div class="project-grid" id="projectGrid"></div>
+    <div class="empty" id="emptyState">No projects found. Create your first project!</div>
+  </div>
+
+  <div class="right-col">
+    <div class="side-card">
+      <h3>☁️ Storage Usage</h3>
+      <div class="usage-line"><span>0 MB / 100 MB</span><span>0%</span></div>
+      <div class="bar"><span style="width:0"></span></div>
+      <small>Free plan</small>
+    </div>
+    <div class="side-card">
+      <h3>⚡ Recent Activity</h3>
+      <div class="activity">
+        <div class="activity-item">🟣<div>Dashboard opened<small>Just now</small></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+</div>
+</main>
+</div>
+
+<input type="file" id="zipInput" accept=".zip,application/zip" hidden>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+window.SUPABASE_URL = "https://uizgwuolxshpqjcupxcx.supabase.co";
+window.SUPABASE_KEY = "sb_publishable_7b3ZgZVgL33jdsCJKwYjKg_hheM1TBF";
+</script>
+<script src="script.js"></script>
+</body>
+</html>
