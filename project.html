@@ -1,8 +1,17 @@
-<!DOCTYPE html><html lang="en">
+<!DOCTYPE html>
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>LEXVORA Platform - Project Workspace</title><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css"><style>
+
+<title>LEXVORA Platform - Project Workspace</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+
+<style>
 :root{
   --bg:#080d1e;
   --panel:#101832;
@@ -46,10 +55,12 @@ button:disabled{
   cursor:not-allowed;
 }
 
+/* TOPBAR */
+
 .topbar{
   background:#0d142b;
   border-bottom:1px solid var(--line);
-  padding:16px 25px;
+  padding:13px 25px;
   display:flex;
   align-items:center;
   justify-content:space-between;
@@ -57,10 +68,24 @@ button:disabled{
   flex-wrap:wrap;
 }
 
+/* LEXVORA CUBE LOGO */
+
 .logo{
+  display:flex;
+  align-items:center;
+  gap:12px;
   font-size:26px;
   font-weight:900;
   color:#a78bff;
+  letter-spacing:1px;
+}
+
+.logo img{
+  width:52px;
+  height:52px;
+  object-fit:contain;
+  display:block;
+  filter:drop-shadow(0 0 10px #7138ff80);
 }
 
 .nav{
@@ -204,7 +229,7 @@ button:disabled{
   margin-top:5px;
 }
 
-/* WORKSPACE LAYOUT */
+/* WORKSPACE */
 
 .workspace{
   display:grid;
@@ -276,7 +301,7 @@ button:disabled{
   margin:10px 0;
 }
 
-/* LARGE CODE EDITOR */
+/* CODE EDITOR */
 
 .editor-top{
   display:flex;
@@ -390,7 +415,7 @@ input[type=file]{display:none}
   overflow-wrap:anywhere;
 }
 
-/* RESPONSIVE DESIGN */
+/* RESPONSIVE */
 
 @media(max-width:1000px){
   .workspace{
@@ -403,6 +428,20 @@ input[type=file]{display:none}
 }
 
 @media(max-width:700px){
+
+  .topbar{
+    padding:12px 14px;
+  }
+
+  .logo{
+    font-size:22px;
+  }
+
+  .logo img{
+    width:44px;
+    height:44px;
+  }
+
   .container{padding:10px}
 
   .workspace{
@@ -435,96 +474,242 @@ input[type=file]{display:none}
 
   #previewFrame{height:450px}
 }
-</style></head><body><header class="topbar">
-  <div class="logo">❮/❯ LEXVORA</div>  <nav class="nav">
+</style>
+</head>
+
+<body>
+
+<header class="topbar">
+
+  <!-- LEXVORA CUBE LOGO -->
+  <div class="logo">
+    <img src="LEXVORA_logo_16.png" alt="LEXVORA Platform Logo">
+    <span>LEXVORA</span>
+  </div>
+
+  <nav class="nav">
     <a href="index.html">Dashboard</a>
     <a href="index.html">My Projects</a>
     <a href="account.html">Account</a>
   </nav>
-</header><main class="container"><section class="card project-info">
-  <div>
-    <h1 id="projectTitle">My Website Project</h1>
-    <p id="projectDescription" class="muted">Project description</p><span>👤 <span id="ownerName">User</span></span>
-&nbsp;&nbsp;
-<span>📅 <span id="projectDate">-</span></span>
 
-  </div>  <div class="actions">
-    <button class="outline" id="renameBtn">✏ Rename Project</button>
-    <button class="danger" id="deleteBtn">🗑 Delete Project</button>
-    <button class="primary" id="previewBtn">▶ Preview Project</button>
-  </div>
-</section><!-- PROJECT FEATURES --><section class="card features-card">  <h2>🚀 Project Features</h2>  <div class="feature-buttons">
-    <button data-feature="stars">⭐ Stars & Fork</button>
-    <button data-feature="issues">🐛 Issues</button>
-    <button data-feature="pulls">🔀 Pull Requests</button>
-    <button data-feature="branches">🌿 Branches</button>
-    <button data-feature="commits">📝 Commit History</button>
-    <button data-feature="releases">🏷️ Releases</button>
-    <button data-feature="collaborators">👥 Collaborators</button>
-    <button data-feature="readme">📖 README</button>
-    <button data-feature="notifications">🔔 Notifications</button>
-    <button data-feature="search">🔍 Project Search</button>
-    <button data-feature="profiles">👤 Public Profiles</button>
-    <button data-feature="discussions">💬 Comments & Discussions</button>
-  </div>  <div class="feature-panel" id="featurePanel">
-    <h3 id="featureTitle">Welcome to LEXVORA</h3>
-    <div id="featureContent">
-      Select a feature above to get started.
+</header>
+
+<main class="container">
+
+  <!-- PROJECT INFORMATION -->
+
+  <section class="card project-info">
+
+    <div>
+      <h1 id="projectTitle">My Website Project</h1>
+
+      <p id="projectDescription" class="muted">
+        Project description
+      </p>
+
+      <span>👤 <span id="ownerName">User</span></span>
+
+      &nbsp;&nbsp;
+
+      <span>📅 <span id="projectDate">-</span></span>
     </div>
-  </div></section><section class="workspace"><!-- FILE MANAGER --><div class="card manager-card">  <div class="card-heading">📁 File Manager</div>  <div class="card-body"><div class="manager-buttons">
-  <button class="primary" id="newFileBtn">＋ New File</button>
-  <button class="outline" id="newFolderBtn">＋ New Folder</button>
-  <button class="outline" id="renameFileBtn">✏ Rename</button>
-  <button class="danger" id="deleteFileBtn">🗑 Delete</button>
-</div>
 
-<div id="fileManagerStatus" class="file-status">
-  Select a file to manage.
-</div>
+    <div class="actions">
+      <button class="outline" id="renameBtn">✏ Rename Project</button>
+      <button class="danger" id="deleteBtn">🗑 Delete Project</button>
+      <button class="primary" id="previewBtn">▶ Preview Project</button>
+    </div>
 
-<div id="fileManagerList" class="file-list">
-  Upload a ZIP file first.
-</div>
+  </section>
 
-<hr style="border-color:#26345f;margin:20px 0">
+  <!-- PROJECT FEATURES -->
 
-<label class="muted">Upload Project ZIP</label>
-<br><br>
+  <section class="card features-card">
 
-<button class="primary" id="uploadBtn">⬆ Upload ZIP</button>
-<input type="file" id="zipInput" accept=".zip">
+    <h2>🚀 Project Features</h2>
 
-<br><br>
+    <div class="feature-buttons">
 
-<button class="outline" id="downloadZipBtn">⬇ Download ZIP</button>
+      <button data-feature="stars">⭐ Stars & Fork</button>
+      <button data-feature="issues">🐛 Issues</button>
+      <button data-feature="pulls">🔀 Pull Requests</button>
+      <button data-feature="branches">🌿 Branches</button>
+      <button data-feature="commits">📝 Commit History</button>
+      <button data-feature="releases">🏷️ Releases</button>
+      <button data-feature="collaborators">👥 Collaborators</button>
+      <button data-feature="readme">📖 README</button>
+      <button data-feature="notifications">🔔 Notifications</button>
+      <button data-feature="search">🔍 Project Search</button>
+      <button data-feature="profiles">👤 Public Profiles</button>
+      <button data-feature="discussions">💬 Comments & Discussions</button>
+
+    </div>
+
+    <div class="feature-panel" id="featurePanel">
+
+      <h3 id="featureTitle">Welcome to LEXVORA</h3>
+
+      <div id="featureContent">
+        Select a feature above to get started.
+      </div>
+
+    </div>
+
+  </section>
+
+  <!-- WORKSPACE -->
+
+  <section class="workspace">
+
+    <!-- FILE MANAGER -->
+
+    <div class="card manager-card">
+
+      <div class="card-heading">📁 File Manager</div>
+
+      <div class="card-body">
+
+        <div class="manager-buttons">
+
+          <button class="primary" id="newFileBtn">＋ New File</button>
+          <button class="outline" id="newFolderBtn">＋ New Folder</button>
+          <button class="outline" id="renameFileBtn">✏ Rename</button>
+          <button class="danger" id="deleteFileBtn">🗑 Delete</button>
+
+        </div>
+
+        <div id="fileManagerStatus" class="file-status">
+          Select a file to manage.
+        </div>
+
+        <div id="fileManagerList" class="file-list">
+          Upload a ZIP file first.
+        </div>
+
+        <hr style="border-color:#26345f;margin:20px 0">
+
+        <label class="muted">Upload Project ZIP</label>
+
+        <br><br>
+
+        <button class="primary" id="uploadBtn">⬆ Upload ZIP</button>
+
+        <input type="file" id="zipInput" accept=".zip">
+
+        <br><br>
+
+        <button class="outline" id="downloadZipBtn">⬇ Download ZIP</button>
+
+      </div>
+
+    </div>
+
+    <!-- CODE EDITOR -->
+
+    <div class="card" id="editorSection">
+
+      <div class="card-heading">⌨ Online Code Editor</div>
+
+      <div class="editor-top">
+
+        <span id="editorFileName">Select a file to edit</span>
+
+        <span id="editorStatus">● Ready</span>
+
+      </div>
+
+      <textarea id="codeEditor"></textarea>
+
+      <div class="editor-actions">
+
+        <button class="primary" id="saveCodeBtn">💾 Save Changes</button>
+
+        <span class="muted">HTML • CSS • JavaScript</span>
+
+      </div>
+
+    </div>
+
+    <!-- LIVE PREVIEW -->
+
+    <div class="card preview-card">
+
+      <div class="card-heading">◉ Live Preview</div>
+
+      <div class="preview-toolbar">
+
+        <strong>Website Preview</strong>
+
+        <button class="outline" id="refreshPreviewBtn">↻ Refresh</button>
+
+      </div>
+
+      <iframe id="previewFrame" sandbox="allow-scripts"></iframe>
+
+    </div>
+
+  </section>
+
+  <!-- BOTTOM INFORMATION -->
+
+  <section class="bottom-info">
+
+    <div class="info-box">
+      <strong>⚡ Fast Editor</strong>
+      Edit your project files online.
+    </div>
+
+    <div class="info-box">
+      <strong>☁ Cloud Storage</strong>
+      Store your project ZIP securely.
+    </div>
+
+    <div class="info-box">
+      <strong>✓ System Ready</strong>
+      LEXVORA workspace.
+    </div>
+
+  </section>
+
+  <!-- PROJECT FILES -->
+
+  <div class="card" style="margin-top:18px;padding:15px">
+
+    <h3>Project Files</h3>
+
+    <div id="fileList">No files loaded.</div>
 
   </div>
-</div><!-- CODE EDITOR --><div class="card" id="editorSection">  <div class="card-heading">⌨ Online Code Editor</div>  <div class="editor-top">
-    <span id="editorFileName">Select a file to edit</span>
-    <span id="editorStatus">● Ready</span>
-  </div>  <textarea id="codeEditor"></textarea>  <div class="editor-actions">
-    <button class="primary" id="saveCodeBtn">💾 Save Changes</button>
-    <span class="muted">HTML • CSS • JavaScript</span>
-  </div></div><!-- LIVE PREVIEW --><div class="card preview-card">  <div class="card-heading">◉ Live Preview</div>  <div class="preview-toolbar">
-    <strong>Website Preview</strong>
-    <button class="outline" id="refreshPreviewBtn">↻ Refresh</button>
-  </div>  <iframe id="previewFrame" sandbox="allow-scripts"></iframe></div></section><section class="bottom-info">  <div class="info-box">
-    <strong>⚡ Fast Editor</strong>
-    Edit your project files online.
-  </div>  <div class="info-box">
-    <strong>☁ Cloud Storage</strong>
-    Store your project ZIP securely.
-  </div>  <div class="info-box">
-    <strong>✓ System Ready</strong>
-    LEXVORA workspace.
-  </div></section><div class="card" style="margin-top:18px;padding:15px">
-  <h3>Project Files</h3>
-  <div id="fileList">No files loaded.</div>
-</div></main><script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/css/css.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/htmlmixed/htmlmixed.min.js"></script><script>
-/* Replace these placeholders with your existing Supabase values. */
+
+</main>
+
+<!-- CODEMIRROR LIBRARIES -->
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/css/css.min.js"></script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/htmlmixed/htmlmixed.min.js"></script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closetag.min.js"></script>
+
+<!-- SUPABASE CONFIGURATION -->
+
+<script>
 window.SUPABASE_URL = "https://uizgwuolxshpqjcupxcx.supabase.co";
 window.SUPABASE_KEY = "sb_publishable_7b3ZgZVgL33jdsCJKwYjKg_hheM1TBF";
-<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closetag.min.js"></script>
-<script src="project.js"></script></body>
+</script>
+
+<!-- PROJECT JAVASCRIPT -->
+
+<script src="project.js"></script>
+
+</body>
 </html>
