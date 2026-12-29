@@ -598,10 +598,109 @@ input[type=file]{display:none}
 window.SUPABASE_URL = "https://uizgwuolxshpqjcupxcx.supabase.co";
 window.SUPABASE_KEY = "sb_publishable_7b3ZgZVgL33jdsCJKwYjKg_hheM1TBF";
 
-<!-- PROJECT JAVASCRIPT -->
+  <!-- SUPABASE CONFIGURATION -->
+<script>
 
+<!-- PROJECT JAVASCRIPT -->
 <script src="project.js"></script>
 
-  
+<!-- VISIBILITY SCRIPT -->
+<script>
+document.addEventListener("DOMContentLoaded", async function () {
+
+    const btn = document.getElementById("visibilityBtn");
+
+    if (!btn) return;
+
+    try {
+
+        if (!window.supabase ||
+            !window.SUPABASE_URL ||
+            !window.SUPABASE_KEY) {
+            throw new Error("Supabase configuration missing");
+        }
+
+        const client = window.supabase.createClient(
+            window.SUPABASE_URL,
+            window.SUPABASE_KEY
+        );
+
+        const projectId =
+            new URLSearchParams(location.search).get("id");
+
+        if (!projectId) {
+            throw new Error("Project ID missing in URL");
+        }
+
+        const { data: authData, error: authError } =
+            await client.auth.getUser();
+
+        if (authError || !authData.user) {
+            throw new Error("Please login first");
+        }
+
+        const user = authData.user;
+
+        const { data: project, error } = await client
+            .from("projects")
+            .select("visibility")
+            .eq("id", projectId)
+            .eq("user_id", user.id)
+            .single();
+
+        if (error || !project) {
+            throw new Error(error?.message || "Project not found");
+        }
+
+        function updateButton() {
+            btn.textContent =
+                project.visibility === "public"
+                ? "🌐 Public"
+                : "🔒 Private";
+        }
+
+        updateButton();
+
+        btn.addEventListener("click", async function () {
+
+            btn.disabled = true;
+
+            const newVisibility =
+                project.visibility === "public"
+                ? "private"
+                : "public";
+
+            const { data, error } = await client
+                .from("projects")
+                .update({ visibility: newVisibility })
+                .eq("id", projectId)
+                .eq("user_id", user.id)
+                .select("visibility")
+                .single();
+
+            if (error || !data) {
+                alert("Update Failed: " + (error?.message || "No data returned"));
+            } else {
+                project.visibility = data.visibility;
+                updateButton();
+                alert("Visibility updated successfully!");
+            }
+
+            btn.disabled = false;
+        });
+
+    } catch (error) {
+
+        console.error("Visibility Error:", error);
+
+        btn.textContent = "Connection Error";
+        btn.disabled = true;
+
+        alert(error.message);
+    }
+
+});
+</script>
+
 </body>
 </html>
