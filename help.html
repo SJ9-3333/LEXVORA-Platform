@@ -3,12 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
 <title>Help & Support - LEXVORA Platform</title>
-<meta name="description" content="Get help with your LEXVORA Platform account, projects, file manager and other features.">
 
 <style>
-:root {
+:root{
   --bg:#080d1e;
   --panel:#101832;
   --panel2:#131d3b;
@@ -19,169 +17,109 @@
   --blue:#168cff;
   --green:#13d6a0;
 }
-
-* {
+*{box-sizing:border-box}
+body{
   margin:0;
-  padding:0;
-  box-sizing:border-box;
-}
-
-body {
   font-family:Arial,sans-serif;
   background:var(--bg);
   color:var(--text);
-  line-height:1.7;
 }
-
-header {
-  background:var(--panel);
+header{
+  padding:20px 6%;
   border-bottom:1px solid var(--line);
-  padding:18px 7%;
   display:flex;
   justify-content:space-between;
   align-items:center;
   flex-wrap:wrap;
-  gap:15px;
+  gap:12px;
 }
-
-.logo {
+.logo{
   font-size:23px;
-  font-weight:bold;
-}
-
-.logo span {
-  color:var(--purple);
-}
-
-nav a {
-  color:var(--muted);
-  text-decoration:none;
-  margin-left:15px;
-  font-size:14px;
-}
-
-nav a:hover {
+  font-weight:800;
   color:white;
 }
-
-.container {
-  max-width:1000px;
-  margin:45px auto;
-  padding:0 20px;
-}
-
-.hero {
-  text-align:center;
-  padding:45px 20px;
-  background:linear-gradient(135deg,#131d3b,#20134a);
-  border:1px solid var(--line);
-  border-radius:16px;
-  margin-bottom:30px;
-}
-
-.hero h1 {
-  font-size:36px;
-  margin-bottom:10px;
-}
-
-.hero h1 span {
-  color:var(--purple);
-}
-
-.hero p {
+.logo span{color:var(--purple)}
+header a{
   color:var(--muted);
+  text-decoration:none;
+  padding:10px 15px;
+  border:1px solid var(--line);
+  border-radius:8px;
 }
-
-.section-title {
-  font-size:23px;
-  margin:30px 0 18px;
+.container{
+  max-width:1050px;
+  margin:35px auto;
+  padding:0 18px;
 }
-
-.grid {
+.hero{
+  text-align:center;
+  padding:35px 15px;
+}
+.hero h1{font-size:34px;margin:0 0 12px}
+.hero p{color:var(--muted)}
+.grid{
   display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
   gap:18px;
+  margin:25px 0;
 }
-
-.card {
+.card{
   background:var(--panel);
   border:1px solid var(--line);
-  border-radius:13px;
-  padding:23px;
+  padding:22px;
+  border-radius:14px;
 }
-
-.card h3 {
-  color:var(--green);
-  margin-bottom:10px;
-}
-
-.card p {
-  color:var(--muted);
-  font-size:14px;
-}
-
-.steps {
+.card h3{margin-top:0}
+.card p{color:var(--muted);line-height:1.6}
+.section-title{margin:40px 0 18px}
+form{
   background:var(--panel);
   border:1px solid var(--line);
-  border-radius:13px;
-  padding:25px;
-  margin-bottom:18px;
+  border-radius:14px;
+  padding:24px;
 }
-
-.steps h3 {
-  margin-bottom:10px;
-}
-
-.steps p {
-  color:var(--muted);
-}
-
-.contact-box {
+label{display:block;margin:15px 0 7px}
+input,select,textarea{
+  width:100%;
+  padding:13px;
+  border:1px solid var(--line);
+  border-radius:8px;
   background:var(--panel2);
-  border:1px solid var(--line);
-  border-radius:15px;
-  text-align:center;
-  padding:30px 20px;
-  margin-top:30px;
+  color:white;
+  outline:none;
 }
-
-.button {
-  display:inline-block;
+textarea{min-height:120px;resize:vertical}
+button{
   margin-top:18px;
-  padding:12px 25px;
+  padding:13px 22px;
+  border:0;
   border-radius:8px;
   background:linear-gradient(90deg,var(--purple),var(--blue));
   color:white;
-  text-decoration:none;
   font-weight:bold;
+  cursor:pointer;
 }
-
-footer {
+button:hover{opacity:.9}
+.faq{
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:10px;
+  padding:17px;
+  margin-bottom:12px;
+}
+.faq summary{cursor:pointer;font-weight:bold}
+.faq p{color:var(--muted);line-height:1.6}
+#message{
+  margin-top:15px;
+  color:var(--green);
+  line-height:1.5;
+}
+footer{
   text-align:center;
-  padding:25px 15px;
+  padding:25px;
+  color:var(--muted);
   border-top:1px solid var(--line);
-  color:var(--muted);
-  font-size:13px;
-}
-
-footer a {
-  color:var(--muted);
-  text-decoration:none;
-  margin:0 7px;
-}
-
-@media(max-width:600px) {
-  header {
-    justify-content:center;
-  }
-
-  nav a {
-    margin:0 6px;
-  }
-
-  .hero h1 {
-    font-size:29px;
-  }
+  margin-top:45px;
 }
 </style>
 </head>
@@ -189,138 +127,138 @@ footer a {
 <body>
 
 <header>
-  <div class="logo">LEXVORA <span>Platform</span></div>
-
-  <nav>
-    <a href="index.html">Home</a>
-    <a href="about.html">About</a>
-    <a href="faq.html">FAQ</a>
-    <a href="contact.html">Contact</a>
-  </nav>
+  <div class="logo">LEXVORA<span> Platform</span></div>
+  <a href="index.html">← Back to Dashboard</a>
 </header>
 
-<main class="container">
+<div class="container">
 
 <section class="hero">
-  <h1>Help & <span>Support</span></h1>
-  <p>
-    Need help using LEXVORA Platform?
-    Find guidance for common features and problems.
-  </p>
+  <h1>Help & Support Center</h1>
+  <p>How can we help you today?</p>
 </section>
 
-<h2 class="section-title">How Can We Help You?</h2>
+<div class="grid">
 
-<section class="grid">
+  <div class="card">
+    <h3>📚 Help Center</h3>
+    <p>Find help with your projects, uploads, account and dashboard.</p>
+  </div>
 
-<div class="card">
-  <h3>Account & Login</h3>
-  <p>
-    Get help with registration, login, email verification
-    and account access.
-  </p>
+  <div class="card">
+    <h3>🎫 Support Ticket</h3>
+    <p>Submit your problem using the support form below.</p>
+  </div>
+
+  <div class="card">
+    <h3>💬 Contact Support</h3>
+    <p>Send your questions and suggestions to our support team.</p>
+  </div>
+
 </div>
 
-<div class="card">
-  <h3>Project Upload</h3>
-  <p>
-    Learn how to create projects and upload ZIP files
-    to your workspace.
-  </p>
+<h2 class="section-title">Frequently Asked Questions</h2>
+
+<details class="faq">
+  <summary>How do I upload a project?</summary>
+  <p>Open Upload Project from your dashboard and select your project ZIP file.</p>
+</details>
+
+<details class="faq">
+  <summary>How do I manage my project files?</summary>
+  <p>Open your project workspace to manage files and folders.</p>
+</details>
+
+<details class="faq">
+  <summary>How do I download my project?</summary>
+  <p>Open your project workspace and use the Download ZIP button.</p>
+</details>
+
+<details class="faq">
+  <summary>How do I make my project public?</summary>
+  <p>Open your project settings and select the public visibility option, if available.</p>
+</details>
+
+<details class="faq">
+  <summary>How can I contact support?</summary>
+  <p>Submit the support form below with your registered email and problem details.</p>
+</details>
+
+<h2 class="section-title">Submit a Support Ticket</h2>
+
+<form id="supportForm">
+
+  <label for="name">Your Name</label>
+  <input id="name" type="text" placeholder="Enter your name" required>
+
+  <label for="email">Email Address</label>
+  <input id="email" type="email" placeholder="Enter your email" required>
+
+  <label for="category">Problem Category</label>
+  <select id="category" required>
+    <option value="">Select category</option>
+    <option>Account & Login</option>
+    <option>Project Upload</option>
+    <option>Project Workspace</option>
+    <option>Download Problem</option>
+    <option>Payment & Plan</option>
+    <option>Other</option>
+  </select>
+
+  <label for="subject">Subject</label>
+  <input id="subject" type="text" placeholder="Enter problem subject" required>
+
+  <label for="description">Describe Your Problem</label>
+  <textarea id="description" placeholder="Explain your problem..." required></textarea>
+
+  <button type="submit">Submit Ticket</button>
+
+  <div id="message" role="status"></div>
+
+</form>
+
 </div>
-
-<div class="card">
-  <h3>File Manager</h3>
-  <p>
-    Get information about creating, editing, renaming
-    and deleting project files.
-  </p>
-</div>
-
-<div class="card">
-  <h3>Live Preview</h3>
-  <p>
-    Learn about project previews and supported web
-    project files.
-  </p>
-</div>
-
-<div class="card">
-  <h3>Project Sharing</h3>
-  <p>
-    Understand public and private project visibility
-    settings.
-  </p>
-</div>
-
-<div class="card">
-  <h3>Payments</h3>
-  <p>
-    Find information about the free access period
-    and planned paid access.
-  </p>
-</div>
-
-</section>
-
-<h2 class="section-title">Quick Guides</h2>
-
-<section class="steps">
-  <h3>1. Create Your Account</h3>
-  <p>
-    Open the Signup page, enter your name, email and password.
-    Complete email verification if requested.
-  </p>
-</section>
-
-<section class="steps">
-  <h3>2. Upload a Project</h3>
-  <p>
-    Log in, open the Upload Project section, enter project
-    details and select your ZIP file.
-  </p>
-</section>
-
-<section class="steps">
-  <h3>3. Manage Project Files</h3>
-  <p>
-    Open your project workspace to access available file
-    management and code editing tools.
-  </p>
-</section>
-
-<section class="steps">
-  <h3>4. Preview Your Project</h3>
-  <p>
-    Use the Preview option to view supported web projects.
-    Some project types may not support browser preview.
-  </p>
-</section>
-
-<section class="contact-box">
-  <h2>Still Need Help?</h2>
-  <p style="color:var(--muted);margin-top:10px;">
-    Send us a message through our Contact page.
-  </p>
-  <a href="contact.html" class="button">Contact Support</a>
-  <br>
-  <a href="faq.html" style="color:var(--blue);display:inline-block;margin-top:18px;">
-    Visit Frequently Asked Questions
-  </a>
-</section>
-
-</main>
 
 <footer>
-  <p>© 2026 LEXVORA Platform. All rights reserved.</p>
-  <br>
-  <a href="index.html">Home</a>
-  <a href="about.html">About</a>
-  <a href="faq.html">FAQ</a>
-  <a href="contact.html">Contact</a>
-  <a href="privacy-policy.html">Privacy Policy</a>
-  <a href="terms.html">Terms</a>
+  © 2026 LEXVORA Platform. All rights reserved.
 </footer>
+
+<script>
+document.getElementById("supportForm").addEventListener("submit",function(e){
+  e.preventDefault();
+
+  const ticket = {
+    id:"LEX-" + Date.now(),
+    name:document.getElementById("name").value.trim(),
+    email:document.getElementById("email").value.trim(),
+    category:document.getElementById("category").value,
+    subject:document.getElementById("subject").value.trim(),
+    description:document.getElementById("description").value.trim(),
+    date:new Date().toLocaleString()
+  };
+
+  if(!ticket.name || !ticket.email || !ticket.category ||
+     !ticket.subject || !ticket.description){
+    document.getElementById("message").textContent =
+      "Please fill in all fields.";
+    return;
+  }
+
+  let tickets=[];
+  try{
+    tickets=JSON.parse(localStorage.getItem("lexvora_support_tickets") || "[]");
+  }catch(error){ tickets=[]; }
+
+  tickets.push(ticket);
+  localStorage.setItem("lexvora_support_tickets",JSON.stringify(tickets));
+
+  document.getElementById("message").textContent =
+    "Ticket created! Your Ticket ID: " + ticket.id +
+    ". Please save this ID for reference.";
+
+  this.reset();
+});
+</script>
 
 </body>
 </html>
