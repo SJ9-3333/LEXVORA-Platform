@@ -12,177 +12,139 @@
 
 <style>
 :root{
-  --bg:#080d1e;
-  --panel:#101832;
-  --panel2:#131d3b;
-  --line:#26345f;
-  --text:#f5f7ff;
-  --muted:#aab6d8;
-  --purple:#7138ff;
-  --blue:#168cff;
-  --green:#13d6a0;
-  --red:#ff526b;
+--bg:#080d1e;
+--panel:#101832;
+--panel2:#131d3b;
+--line:#26345f;
+--text:#f5f7ff;
+--muted:#aab6d8;
+--purple:#7138ff;
+--blue:#168cff;
+--green:#13d6a0;
+--red:#ff526b;
 }
 
 *{box-sizing:border-box}
 
 body{
-  margin:0;
-  background:var(--bg);
-  color:var(--text);
-  font-family:Arial,sans-serif;
+margin:0;
+background:var(--bg);
+color:var(--text);
+font-family:Arial,sans-serif;
 }
 
 button{
-  cursor:pointer;
-  border:1px solid var(--line);
-  border-radius:9px;
-  padding:11px 14px;
-  font-weight:600;
-  color:var(--text);
-  background:var(--panel2);
-  transition:.2s;
+cursor:pointer;
+border:1px solid var(--line);
+border-radius:9px;
+padding:11px 14px;
+font-weight:600;
+color:var(--text);
+background:var(--panel2);
 }
 
-button:hover{
-  border-color:var(--blue);
-  transform:translateY(-1px);
-}
-
-button:disabled{
-  opacity:.5;
-  cursor:not-allowed;
-}
+button:hover{border-color:var(--blue)}
+button:disabled{opacity:.5;cursor:not-allowed}
 
 .topbar{
-  background:#0d142b;
-  border-bottom:1px solid var(--line);
-  padding:10px 25px;
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:15px;
-  flex-wrap:wrap;
-}
-
-.logo{
-  display:flex;
-  align-items:center;
-  line-height:0;
-  height:75px;
+background:#0d142b;
+border-bottom:1px solid var(--line);
+padding:10px 25px;
+display:flex;
+align-items:center;
+justify-content:space-between;
+flex-wrap:wrap;
+gap:15px;
 }
 
 .logo img{
-  width:150px;
-  height:75px;
-  object-fit:contain;
-  object-position:left center;
-  display:block;
-  filter:drop-shadow(0 0 10px #7138ff55);
+width:150px;
+height:75px;
+object-fit:contain;
 }
 
 .nav{
-  display:flex;
-  gap:22px;
-  flex-wrap:wrap;
+display:flex;
+gap:22px;
+flex-wrap:wrap;
 }
 
 .nav a{
-  color:var(--muted);
-  text-decoration:none;
-  font-weight:600;
+color:var(--muted);
+text-decoration:none;
+font-weight:bold;
 }
 
-.nav a:hover{color:white}
-
 .container{
-  max-width:1800px;
-  margin:auto;
-  padding:22px;
+max-width:1800px;
+margin:auto;
+padding:22px;
 }
 
 .card{
-  background:var(--panel);
-  border:1px solid var(--line);
-  border-radius:14px;
-  overflow:hidden;
-  min-width:0;
-  box-shadow:0 5px 20px #0003;
+background:var(--panel);
+border:1px solid var(--line);
+border-radius:14px;
+overflow:hidden;
+min-width:0;
 }
 
 .project-info{
-  padding:23px;
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:15px;
-  flex-wrap:wrap;
-  margin-bottom:20px;
+padding:23px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+gap:15px;
+flex-wrap:wrap;
+margin-bottom:20px;
 }
 
-.project-info h1{
-  margin:0 0 10px;
-  font-size:27px;
-}
-
+.project-info h1{margin:0 0 10px;font-size:27px}
 .muted{color:var(--muted)}
 
 .actions{
-  display:flex;
-  gap:10px;
-  flex-wrap:wrap;
+display:flex;
+gap:10px;
+flex-wrap:wrap;
 }
 
 .primary{
-  background:linear-gradient(120deg,var(--purple),var(--blue));
-  border:0;
-  color:white;
+background:linear-gradient(120deg,var(--purple),var(--blue));
+border:0;
+color:white;
 }
 
-.outline{
-  background:var(--panel2);
-  color:#b8c9ff;
+.outline{background:var(--panel2);color:#b8c9ff}
+.danger{background:#351726;color:#ff8294;border-color:#783044}
+
+#visibilityBtn{
+background:#123c36;
+border:1px solid var(--green);
+color:var(--green);
 }
 
-.danger{
-  background:#351726;
-  color:#ff8294;
-  border-color:#783044;
-}
-
-.features-card{
-  margin-bottom:20px;
-  padding:20px;
-}
-
+.features-card{margin-bottom:20px;padding:20px}
 .features-card h2{margin:0 0 17px}
 
 .feature-buttons{
-  display:grid;
-  grid-template-columns:repeat(4,minmax(0,1fr));
-  gap:10px;
+display:grid;
+grid-template-columns:repeat(4,minmax(0,1fr));
+gap:10px;
 }
 
 .feature-buttons button{
-  background:var(--panel2);
-  color:#c6d4ff;
-  border:1px solid var(--line);
-  text-align:left;
-}
-
-.feature-buttons button:hover,
-.feature-buttons button.active{
-  background:linear-gradient(120deg,var(--purple),#245bdb);
-  color:white;
+background:var(--panel2);
+color:#c6d4ff;
+text-align:left;
 }
 
 .feature-panel{
-  margin-top:16px;
-  padding:18px;
-  border:1px solid var(--line);
-  border-radius:12px;
-  background:#0b1229;
-  min-height:100px;
+margin-top:16px;
+padding:18px;
+border:1px solid var(--line);
+border-radius:12px;
+background:#0b1229;
+min-height:100px;
 }
 
 .feature-panel h3{margin-top:0}
@@ -190,514 +152,446 @@ button:disabled{
 .feature-panel input,
 .feature-panel textarea,
 .feature-panel select{
-  width:100%;
-  padding:12px;
-  margin:7px 0 12px;
-  border:1px solid var(--line);
-  border-radius:8px;
-  background:#080f25;
-  color:white;
-  font:inherit;
+width:100%;
+padding:12px;
+margin:7px 0 12px;
+border:1px solid var(--line);
+border-radius:8px;
+background:#080f25;
+color:white;
 }
 
 .feature-panel textarea{min-height:90px}
 
-.feature-result{margin-top:12px}
-
-.feature-item{
-  padding:12px;
-  border:1px solid var(--line);
-  border-radius:9px;
-  margin:8px 0;
-  background:var(--panel2);
-}
-
-.feature-item small{
-  display:block;
-  color:var(--muted);
-  margin-top:5px;
-}
-
 .workspace{
-  display:grid;
-  grid-template-columns:300px minmax(0,1fr);
-  gap:16px;
-  align-items:start;
+display:grid;
+grid-template-columns:300px minmax(0,1fr);
+gap:16px;
+align-items:start;
 }
 
 .manager-card{
-  grid-column:1;
-  grid-row:1 / span 2;
+grid-column:1;
+grid-row:1 / span 2;
 }
 
-#editorSection{
-  grid-column:2;
-  width:100%;
-  min-width:0;
-}
-
+#editorSection{grid-column:2;min-width:0}
 .preview-card{grid-column:2}
 
 .card-heading{
-  padding:17px 19px;
-  background:linear-gradient(110deg,#171f42,#202c56);
-  border-bottom:1px solid var(--line);
-  font-size:18px;
-  font-weight:700;
+padding:17px 19px;
+background:linear-gradient(110deg,#171f42,#202c56);
+border-bottom:1px solid var(--line);
+font-size:18px;
+font-weight:bold;
 }
 
 .card-body{padding:15px}
 
 .manager-buttons{
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:8px;
-  margin-bottom:14px;
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:8px;
+margin-bottom:14px;
 }
 
 .manager-buttons button{width:100%}
 
 .file-list{
-  max-height:500px;
-  overflow:auto;
+max-height:500px;
+overflow:auto;
 }
 
 .file-row{
-  padding:11px;
-  border:1px solid var(--line);
-  border-radius:8px;
-  margin:6px 0;
-  cursor:pointer;
-  overflow-wrap:anywhere;
-  color:var(--muted);
-  background:#0b1229;
+padding:11px;
+border:1px solid var(--line);
+border-radius:8px;
+margin:6px 0;
+cursor:pointer;
+overflow-wrap:anywhere;
+color:var(--muted);
+background:#0b1229;
 }
 
-.file-row:hover,
-.file-row.active{
-  background:#202d55;
-  border-color:var(--blue);
-  color:white;
+.file-row:hover,.file-row.active{
+background:#202d55;
+border-color:var(--blue);
+color:white;
 }
 
 .file-status{
-  font-size:13px;
-  color:var(--green);
-  margin:10px 0;
+font-size:13px;
+color:var(--green);
+margin:10px 0;
 }
 
 .editor-top{
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:10px;
-  padding:15px 18px;
-  background:#0b1229;
-  border-bottom:1px solid var(--line);
-  flex-wrap:wrap;
+display:flex;
+justify-content:space-between;
+align-items:center;
+gap:10px;
+padding:15px 18px;
+background:#0b1229;
+border-bottom:1px solid var(--line);
+flex-wrap:wrap;
 }
 
-#editorFileName{
-  font-weight:bold;
-  color:#c4b5fd;
-  overflow-wrap:anywhere;
-}
-
-#editorStatus{
-  color:var(--green);
-  font-size:13px;
-}
+#editorFileName{font-weight:bold;color:#c4b5fd}
+#editorStatus{color:var(--green);font-size:13px}
 
 .CodeMirror{
-  height:680px !important;
-  width:100%;
-  font-size:16px;
-  line-height:1.75;
-  background:#080e20 !important;
-  color:#e5edff !important;
-  font-family:Consolas,monospace;
+height:680px!important;
+width:100%;
+font-size:15px;
+line-height:1.7;
+background:#080e20!important;
+color:#e5edff!important;
 }
 
 .CodeMirror-gutters{
-  background:#0d1630 !important;
-  border-right:1px solid var(--line) !important;
+background:#0d1630!important;
+border-right:1px solid var(--line)!important;
 }
 
-.CodeMirror-linenumber{color:#697ba9 !important}
-.CodeMirror-cursor{border-left:2px solid white !important}
-.CodeMirror-selected{background:#293c70 !important}
-.CodeMirror-scroll{min-height:680px}
+.CodeMirror-linenumber{color:#697ba9!important}
 
 .editor-actions{
-  padding:15px;
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:10px;
-  flex-wrap:wrap;
-  background:#0b1229;
-  border-top:1px solid var(--line);
+padding:15px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+gap:10px;
+flex-wrap:wrap;
+background:#0b1229;
+border-top:1px solid var(--line);
 }
 
 .preview-toolbar{
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  padding:13px 16px;
-  background:#0b1229;
-  flex-wrap:wrap;
-  gap:10px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+padding:13px 16px;
+background:#0b1229;
+flex-wrap:wrap;
+gap:10px;
 }
 
 #previewFrame{
-  width:100%;
-  height:650px;
-  border:0;
-  background:white;
-  display:block;
+width:100%;
+height:650px;
+border:0;
+background:white;
+display:block;
 }
 
 .bottom-info{
-  display:grid;
-  grid-template-columns:repeat(3,1fr);
-  gap:14px;
-  margin-top:18px;
+display:grid;
+grid-template-columns:repeat(3,1fr);
+gap:14px;
+margin-top:18px;
 }
 
 .info-box{
-  padding:18px;
-  background:var(--panel);
-  border:1px solid var(--line);
-  border-radius:12px;
-  color:var(--muted);
+padding:18px;
+background:var(--panel);
+border:1px solid var(--line);
+border-radius:12px;
+color:var(--muted);
 }
 
 .info-box strong{
-  display:block;
-  margin-bottom:8px;
-  color:#a78bff;
+display:block;
+margin-bottom:8px;
+color:#a78bff;
 }
 
 input[type=file]{display:none}
 
-#fileList{
-  color:var(--muted);
-  overflow-wrap:anywhere;
-}
-
 @media(max-width:1000px){
-  .workspace{grid-template-columns:250px minmax(0,1fr)}
-  .feature-buttons{grid-template-columns:repeat(3,1fr)}
+.workspace{grid-template-columns:250px minmax(0,1fr)}
+.feature-buttons{grid-template-columns:repeat(3,1fr)}
 }
 
 @media(max-width:700px){
-  .topbar{padding:8px 14px}
-  .logo img{width:112px;height:75px}
-  .container{padding:10px}
-  .workspace{grid-template-columns:1fr}
-  .manager-card,#editorSection,.preview-card{
-    grid-column:1;
-    grid-row:auto;
-  }
-  .project-info h1{font-size:22px}
-  .bottom-info{grid-template-columns:1fr}
-  .nav{gap:12px}
-  .feature-buttons{grid-template-columns:repeat(2,1fr)}
-  .CodeMirror{height:550px !important;font-size:14px}
-  .CodeMirror-scroll{min-height:550px}
-  #previewFrame{height:450px}
+.topbar{padding:8px 14px}
+.logo img{width:112px}
+.container{padding:10px}
+.workspace{grid-template-columns:1fr}
+.manager-card,#editorSection,.preview-card{
+grid-column:1;
+grid-row:auto;
+}
+.project-info h1{font-size:22px}
+.bottom-info{grid-template-columns:1fr}
+.feature-buttons{grid-template-columns:repeat(2,1fr)}
+.CodeMirror{height:550px!important;font-size:14px}
+#previewFrame{height:450px}
 }
 </style>
 </head>
+
 <body>
 
 <header class="topbar">
+<div class="logo">
+<img src="LEXVORA-logo.png" alt="LEXVORA Platform">
+</div>
 
-  <div class="logo">
-    <img src="LEXVORA-logo.png" alt="LEXVORA Platform Logo">
-  </div>
-
-  <nav class="nav">
-    <a href="index.html">Dashboard</a>
-    <a href="index.html">My Projects</a>
-    <a href="account.html">Account</a>
-  </nav>
-
+<nav class="nav">
+<a href="index.html">Dashboard</a>
+<a href="index.html">My Projects</a>
+<a href="account.html">Account</a>
+</nav>
 </header>
 
 <main class="container">
 
 <section class="card project-info">
+<div>
+<h1 id="projectTitle">My Website Project</h1>
+<p id="projectDescription" class="muted">Project description</p>
+<span>👤 <span id="ownerName">User</span></span>
+&nbsp;&nbsp;
+<span>📅 <span id="projectDate">-</span></span>
+</div>
 
-  <div>
-    <h1 id="projectTitle">My Website Project</h1>
-
-    <p id="projectDescription" class="muted">
-      Project description
-    </p>
-
-    <span>👤 <span id="ownerName">User</span></span>
-    &nbsp;&nbsp;
-    <span>📅 <span id="projectDate">-</span></span>
-  </div>
-
-  <div class="actions">
-    <button class="outline" id="renameBtn">✏ Rename Project</button>
-    <button class="danger" id="deleteBtn">🗑 Delete Project</button>
-    <button class="primary" id="previewBtn">▶ Preview Project</button>
-    <button id="visibilityBtn" type="button">🔒 Private</button>
-  </div>
-
+<div class="actions">
+<button class="outline" id="renameBtn">✏ Rename Project</button>
+<button class="danger" id="deleteBtn">🗑 Delete Project</button>
+<button class="primary" id="previewBtn">▶ Preview Project</button>
+<button id="visibilityBtn" type="button">🔒 Private</button>
+</div>
 </section>
 
 <section class="card features-card">
+<h2>🚀 Project Features</h2>
 
-  <h2>🚀 Project Features</h2>
+<div class="feature-buttons">
+<button data-feature="stars">⭐ Stars & Fork</button>
+<button data-feature="issues">🐛 Issues</button>
+<button data-feature="pulls">🔀 Pull Requests</button>
+<button data-feature="branches">🌿 Branches</button>
+<button data-feature="commits">📝 Commit History</button>
+<button data-feature="releases">🏷️ Releases</button>
+<button data-feature="collaborators">👥 Collaborators</button>
+<button data-feature="readme">📖 README</button>
+<button data-feature="notifications">🔔 Notifications</button>
+<button data-feature="search">🔍 Project Search</button>
+<button data-feature="profiles">👤 Public Profiles</button>
+<button data-feature="discussions">💬 Comments & Discussions</button>
+</div>
 
-  <div class="feature-buttons">
-    <button data-feature="stars">⭐ Stars & Fork</button>
-    <button data-feature="issues">🐛 Issues</button>
-    <button data-feature="pulls">🔀 Pull Requests</button>
-    <button data-feature="branches">🌿 Branches</button>
-    <button data-feature="commits">📝 Commit History</button>
-    <button data-feature="releases">🏷️ Releases</button>
-    <button data-feature="collaborators">👥 Collaborators</button>
-    <button data-feature="readme">📖 README</button>
-    <button data-feature="notifications">🔔 Notifications</button>
-    <button data-feature="search">🔍 Project Search</button>
-    <button data-feature="profiles">👤 Public Profiles</button>
-    <button data-feature="discussions">💬 Comments & Discussions</button>
-  </div>
-
-  <div class="feature-panel" id="featurePanel">
-    <h3 id="featureTitle">Welcome to LEXVORA</h3>
-    <div id="featureContent">
-      Select a feature above to get started.
-    </div>
-  </div>
-
+<div class="feature-panel" id="featurePanel">
+<h3 id="featureTitle">Welcome to LEXVORA</h3>
+<div id="featureContent">Select a feature above to get started.</div>
+</div>
 </section>
 
 <section class="workspace">
 
-  <div class="card manager-card">
+<div class="card manager-card">
+<div class="card-heading">📁 File Manager</div>
 
-    <div class="card-heading">📁 File Manager</div>
+<div class="card-body">
 
-    <div class="card-body">
+<div class="manager-buttons">
+<button class="primary" id="newFileBtn">＋ New File</button>
+<button class="outline" id="newFolderBtn">＋ New Folder</button>
+<button class="outline" id="renameFileBtn">✏ Rename</button>
+<button class="danger" id="deleteFileBtn">🗑 Delete</button>
+</div>
 
-      <div class="manager-buttons">
-        <button class="primary" id="newFileBtn">＋ New File</button>
-        <button class="outline" id="newFolderBtn">＋ New Folder</button>
-        <button class="outline" id="renameFileBtn">✏ Rename</button>
-        <button class="danger" id="deleteFileBtn">🗑 Delete</button>
-      </div>
+<div id="fileManagerStatus" class="file-status">
+Select a file to manage.
+</div>
 
-      <div id="fileManagerStatus" class="file-status">
-        Select a file to manage.
-      </div>
+<div id="fileManagerList" class="file-list">
+Upload a ZIP file first.
+</div>
 
-      <div id="fileManagerList" class="file-list">
-        Upload a ZIP file first.
-      </div>
+<hr style="border-color:#26345f;margin:20px 0">
 
-      <hr style="border-color:#26345f;margin:20px 0">
+<label class="muted">Upload Project ZIP</label>
+<br><br>
 
-      <label class="muted">Upload Project ZIP</label>
-      <br><br>
+<button class="primary" id="uploadBtn">⬆ Upload ZIP</button>
+<input type="file" id="zipInput" accept=".zip">
 
-      <button class="primary" id="uploadBtn">⬆ Upload ZIP</button>
+<br><br>
 
-      <input type="file" id="zipInput" accept=".zip">
+<button class="outline" id="downloadZipBtn">⬇ Download ZIP</button>
 
-      <br><br>
+</div>
+</div>
 
-      <button class="outline" id="downloadZipBtn">⬇ Download ZIP</button>
+<div class="card" id="editorSection">
+<div class="card-heading">⌨ Online Code Editor</div>
 
-    </div>
-  </div>
+<div class="editor-top">
+<span id="editorFileName">Select a file to edit</span>
+<span id="editorStatus">● Ready</span>
+</div>
 
-  <div class="card" id="editorSection">
+<textarea id="codeEditor"></textarea>
 
-    <div class="card-heading">⌨ Online Code Editor</div>
+<div class="editor-actions">
+<button class="primary" id="saveCodeBtn">💾 Save Changes</button>
+<span class="muted">HTML • CSS • JavaScript</span>
+</div>
+</div>
 
-    <div class="editor-top">
-      <span id="editorFileName">Select a file to edit</span>
-      <span id="editorStatus">● Ready</span>
-    </div>
+<div class="card preview-card">
+<div class="card-heading">◉ Live Preview</div>
 
-    <textarea id="codeEditor"></textarea>
+<div class="preview-toolbar">
+<strong>Website Preview</strong>
+<button class="outline" id="refreshPreviewBtn">↻ Refresh</button>
+</div>
 
-    <div class="editor-actions">
-      <button class="primary" id="saveCodeBtn">💾 Save Changes</button>
-      <span class="muted">HTML • CSS • JavaScript</span>
-    </div>
-
-  </div>
-
-  <div class="card preview-card">
-
-    <div class="card-heading">◉ Live Preview</div>
-
-    <div class="preview-toolbar">
-      <strong>Website Preview</strong>
-      <button class="outline" id="refreshPreviewBtn">↻ Refresh</button>
-    </div>
-
-    <iframe id="previewFrame" sandbox="allow-scripts"></iframe>
-
-  </div>
+<iframe id="previewFrame" sandbox="allow-scripts"></iframe>
+</div>
 
 </section>
 
 <section class="bottom-info">
+<div class="info-box">
+<strong>⚡ Fast Editor</strong>
+Edit your project files online.
+</div>
 
-  <div class="info-box">
-    <strong>⚡ Fast Editor</strong>
-    Edit your project files online.
-  </div>
+<div class="info-box">
+<strong>☁ Cloud Storage</strong>
+Store your project ZIP securely.
+</div>
 
-  <div class="info-box">
-    <strong>☁ Cloud Storage</strong>
-    Store your project ZIP securely.
-  </div>
-
-  <div class="info-box">
-    <strong>✓ System Ready</strong>
-    LEXVORA workspace.
-  </div>
-
+<div class="info-box">
+<strong>✓ System Ready</strong>
+LEXVORA workspace.
+</div>
 </section>
 
 <div class="card" style="margin-top:18px;padding:15px">
-  <h3>Project Files</h3>
-  <div id="fileList">No files loaded.</div>
+<h3>Project Files</h3>
+<div id="fileList">No files loaded.</div>
 </div>
 
 </main>
 
 <!-- CODEMIRROR -->
-
 <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
-
 <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
-
 <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
-
 <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/css/css.min.js"></script>
-
 <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/htmlmixed/htmlmixed.min.js"></script>
-
 <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
-
 <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closetag.min.js"></script>
 
 <!-- SUPABASE CONFIGURATION -->
-
 <script>
 window.SUPABASE_URL = "https://uizgwuolxshpqjcupxcx.supabase.co";
 window.SUPABASE_KEY = "sb_publishable_7b3ZgZVgL33jdsCJKwYjKg_hheM1TBF";
-
-  <!-- SUPABASE CONFIGURATION -->
-<script>
+</script>
 
 <!-- PROJECT JAVASCRIPT -->
 <script src="project.js"></script>
 
 <!-- VISIBILITY SCRIPT -->
 <script>
-document.addEventListener("DOMContentLoaded", async function () {
+document.addEventListener("DOMContentLoaded", async function(){
 
-    const btn = document.getElementById("visibilityBtn");
+const btn = document.getElementById("visibilityBtn");
 
-    if (!btn) return;
+if(!btn) return;
 
-    try {
+try{
 
-        if (!window.supabase ||
-            !window.SUPABASE_URL ||
-            !window.SUPABASE_KEY) {
-            throw new Error("Supabase configuration missing");
-        }
+if(!window.supabase ||
+!window.SUPABASE_URL ||
+!window.SUPABASE_KEY ||
+window.SUPABASE_URL.includes("PASTE_") ||
+window.SUPABASE_KEY.includes("PASTE_")){
+throw new Error("Supabase URL or Publishable Key missing");
+}
 
-        const client = window.supabase.createClient(
-            window.SUPABASE_URL,
-            window.SUPABASE_KEY
-        );
+const client = window.supabase.createClient(
+window.SUPABASE_URL,
+window.SUPABASE_KEY
+);
 
-        const projectId =
-            new URLSearchParams(location.search).get("id");
+const projectId = new URLSearchParams(location.search).get("id");
 
-        if (!projectId) {
-            throw new Error("Project ID missing in URL");
-        }
+if(!projectId){
+throw new Error("Project ID missing in URL");
+}
 
-        const { data: authData, error: authError } =
-            await client.auth.getUser();
+const {data:authData,error:authError} =
+await client.auth.getUser();
 
-        if (authError || !authData.user) {
-            throw new Error("Please login first");
-        }
+if(authError || !authData.user){
+throw new Error("Please login first");
+}
 
-        const user = authData.user;
+const user = authData.user;
 
-        const { data: project, error } = await client
-            .from("projects")
-            .select("visibility")
-            .eq("id", projectId)
-            .eq("user_id", user.id)
-            .single();
+const {data:project,error} = await client
+.from("projects")
+.select("visibility")
+.eq("id",projectId)
+.eq("user_id",user.id)
+.single();
 
-        if (error || !project) {
-            throw new Error(error?.message || "Project not found");
-        }
+if(error || !project){
+throw new Error(error?.message || "Project not found");
+}
 
-        function updateButton() {
-            btn.textContent =
-                project.visibility === "public"
-                ? "🌐 Public"
-                : "🔒 Private";
-        }
+function updateButton(){
+btn.textContent =
+project.visibility === "public"
+? "🌐 Public"
+: "🔒 Private";
+}
 
-        updateButton();
+updateButton();
 
-        btn.addEventListener("click", async function () {
+btn.addEventListener("click",async function(){
 
-            btn.disabled = true;
+btn.disabled = true;
 
-            const newVisibility =
-                project.visibility === "public"
-                ? "private"
-                : "public";
+const newVisibility =
+project.visibility === "public"
+? "private"
+: "public";
 
-            const { data, error } = await client
-                .from("projects")
-                .update({ visibility: newVisibility })
-                .eq("id", projectId)
-                .eq("user_id", user.id)
-                .select("visibility")
-                .single();
+const {data,error} = await client
+.from("projects")
+.update({visibility:newVisibility})
+.eq("id",projectId)
+.eq("user_id",user.id)
+.select("visibility")
+.single();
 
-            if (error || !data) {
-                alert("Update Failed: " + (error?.message || "No data returned"));
-            } else {
-                project.visibility = data.visibility;
-                updateButton();
-                alert("Visibility updated successfully!");
-            }
+if(error || !data){
+alert("Update failed: "+(error?.message || "No data returned"));
+}else{
+project.visibility = data.visibility;
+updateButton();
+alert("Visibility updated successfully!");
+}
 
-            btn.disabled = false;
-        });
+btn.disabled = false;
 
-    } catch (error) {
+});
 
-        console.error("Visibility Error:", error);
+}catch(error){
 
-        btn.textContent = "Connection Error";
-        btn.disabled = true;
+console.error("Visibility Error:",error);
 
-        alert(error.message);
-    }
+btn.textContent = "Connection Error";
+btn.disabled = true;
+
+alert(error.message);
+
+}
 
 });
 </script>
