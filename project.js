@@ -1817,42 +1817,109 @@ function bindFeatureButtons() {
 }
 
 // ==========================================
-// WORKSPACE EVENTS
+// LEXVORA PLATFORM - ALL BUTTON FIX
 // ==========================================
 
 function bindEvents() {
 
-  const events = {
-    newFileButton: createNewFile,
-    newFolderButton: createNewFolder,
-    renameFileButton: renameSelectedFile,
-    deleteFileButton: deleteSelectedFile,
-    saveFileButton: saveCurrentFile,
-    saveProjectButton: saveProject,
-    previewButton: previewProject,
-    previewFileButton: previewSelectedFile,
-    downloadProjectButton: downloadProject,
-    renameProjectButton: renameProject,
-    deleteProjectButton: deleteProject
-  };
+    // NEW FILE
+    const newFileBtn =
+        $("newFileBtn") || $("newFileButton");
 
-  Object.entries(events).forEach(([id, handler]) => {
-    const element = $(id);
-
-    if (element) {
-      element.addEventListener("click", handler);
+    if (newFileBtn) {
+        newFileBtn.onclick = createNewFile;
     }
-  });
 
-  const uploadInput = $("projectZipInput");
+    // NEW FOLDER
+    const newFolderBtn =
+        $("newFolderBtn") || $("newFolderButton");
 
-  if (uploadInput) {
-    uploadInput.addEventListener(
-      "change",
-      uploadProjectZip
-    );
-  }
+    if (newFolderBtn) {
+        newFolderBtn.onclick = createNewFolder;
+    }
+
+    // UPLOAD FILE / ZIP
+    const uploadBtn =
+        $("uploadBtn") || $("uploadButton");
+
+    const zipInput =
+        $("zipInput") || $("projectZipInput");
+
+    if (uploadBtn && zipInput) {
+        uploadBtn.onclick = () => zipInput.click();
+        zipInput.onchange = uploadProjectZip;
+    }
+
+    // DOWNLOAD FILE / ZIP
+    const downloadBtn =
+        $("downloadZipBtn") || $("downloadProjectButton");
+
+    if (downloadBtn) {
+        downloadBtn.onclick = downloadProject;
+    }
+
+    // PREVIEW WEBSITE
+    const previewBtn =
+        $("previewBtn") || $("previewButton");
+
+    if (previewBtn) {
+        previewBtn.onclick = previewProject;
+    }
+
+    // DELETE WEBSITE
+    const deleteBtn =
+        $("deleteBtn") || $("deleteProjectButton");
+
+    if (deleteBtn) {
+        deleteBtn.onclick = deleteProject;
+    }
+
+    // RENAME PROJECT
+    const renameBtn = $("renameProjectButton");
+
+    if (renameBtn) {
+        renameBtn.onclick = renameProject;
+    }
+
+    // DELETE SELECTED FILE
+    const deleteFileBtn = $("deleteFileBtn");
+
+    if (deleteFileBtn) {
+        deleteFileBtn.onclick = deleteSelectedFile;
+    }
+
+    // SAVE FILE
+    const saveFileBtn =
+        $("saveFileBtn") || $("saveFileButton");
+
+    if (saveFileBtn) {
+        saveFileBtn.onclick = saveCurrentFile;
+    }
+
+    // SAVE PROJECT
+    const saveProjectBtn = $("saveProjectButton");
+
+    if (saveProjectBtn) {
+        saveProjectBtn.onclick = saveProject;
+    }
+
+    console.log("LEXVORA: All buttons initialized.");
 }
+
+// ==========================================
+// GLOBAL BUTTON FUNCTIONS
+// ==========================================
+
+window.createNewFile = createNewFile;
+window.createNewFolder = createNewFolder;
+window.uploadProjectZip = uploadProjectZip;
+window.downloadProject = downloadProject;
+window.previewProject = previewProject;
+window.deleteProject = deleteProject;
+window.deleteSelectedFile = deleteSelectedFile;
+window.saveCurrentFile = saveCurrentFile;
+window.saveProject = saveProject;
+window.renameProject = renameProject;
 
 // ==========================================
 // PAGE START
@@ -1871,4 +1938,3 @@ if (document.readyState === "loading") {
   initializeProject();
 
 }
-
