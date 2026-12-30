@@ -722,7 +722,7 @@ function clearBlobUrls() {
 }
 
 // ==========================================
-// CREATE PREVIEW FILE URL - FIXED
+// CREATE PREVIEW FILE URL
 // ==========================================
 
 function getPreviewUrl(path) {
@@ -738,16 +738,24 @@ return blobUrls[path];
 
 const file = zipFiles[path];
 
-const blob = new Blob(
+let blob;
+
+if (isTextFile(path)) {
+blob = new Blob(
 [file.content],
 { type: getMimeType(path) }
 );
+} else {
+blob = new Blob(
+[file.content],
+{ type: getMimeType(path) }
+);
+}
 
 blobUrls[path] = URL.createObjectURL(blob);
 
 return blobUrls[path];
 }
-
 // ==========================================
 // MIME TYPE
 // ==========================================
