@@ -722,39 +722,30 @@ function clearBlobUrls() {
 }
 
 // ==========================================
-// CREATE PREVIEW FILE URL
+// CREATE PREVIEW FILE URL - FIXED
 // ==========================================
 
 function getPreviewUrl(path) {
-  path = normalizePath(path);
+path = normalizePath(path);
 
-  if (!zipFiles[path] || zipFiles[path].dir) {
-    return null;
-  }
+if (!zipFiles[path] || zipFiles[path].dir) {
+return null;
+}
 
-  if (blobUrls[path]) {
-    return blobUrls[path];
-  }
+if (blobUrls[path]) {
+return blobUrls[path];
+}
 
-  const file = zipFiles[path];
+const file = zipFiles[path];
 
-  let blob;
+const blob = new Blob(
+[file.content],
+{ type: getMimeType(path) }
+);
 
-  if (isTextFile(path)) {
-    blob = new Blob(
-      [file.content],
-      { type: getMimeType(path) }
-    );
-  } else {
-    blob = new Blob(
-      [file.content],
-      { type: getMimeType(path) }
-    );
-  }
+blobUrls[path] = URL.createObjectURL(blob);
 
-  blobUrls[path] = URL.createObjectURL(blob);
-
-  return blobUrls[path];
+return blobUrls[path];
 }
 
 // ==========================================
