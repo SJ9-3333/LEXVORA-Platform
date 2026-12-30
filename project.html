@@ -573,6 +573,29 @@ async function checkSystemStatus() {
 
 document.addEventListener("DOMContentLoaded", checkSystemStatus);
 </script>
+  <!-- CREATE PROJECT MODAL -->
+<div id="projectModal" class="modal" style="display:none;">
+  <div class="modal-content">
+    <h2>Create New Project</h2>
+
+    <input
+      type="text"
+      id="newProjectName"
+      placeholder="Enter project name"
+    >
+
+    <textarea
+      id="newProjectDescription"
+      placeholder="Project description"
+    ></textarea>
+
+    <button onclick="submitProject()">Create Project</button>
+
+    <button onclick="closeProjectModal()">Cancel</button>
+
+    <p id="projectMessage"></p>
+  </div>
+</div>
 <!-- VISIBILITY SCRIPT -->
 <script>
 document.addEventListener("DOMContentLoaded", async function(){
