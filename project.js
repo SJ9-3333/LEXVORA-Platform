@@ -1177,7 +1177,7 @@ async function uploadProjectZip(event) {
 
 async function renameProject() {
   const title = prompt(
-    "Enter new project name:",
+    "openProjectModal():",
     currentProject?.title || ""
   );
 
