@@ -596,34 +596,6 @@ async function openFile(path) {
 }
 
 // ==========================================
-// FILE MANAGER - CREATE FILE
-// ==========================================
-
-function createNewFile() {
-  const path = getNewPath(
-    "Enter new file path:",
-    "new-file.html"
-  );
-
-  if (!path) return;
-
-  if (zipFiles[path]) {
-    alert("This file already exists.");
-    return;
-  }
-
-  zipFiles[path] = {
-    dir: false,
-    content: ""
-  };
-
-  renderFileList();
-  openFile(path);
-
-  showMessage("New file created.");
-}
-
-// ==========================================
 // CREATE FOLDER
 // ==========================================
 
