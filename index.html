@@ -989,6 +989,27 @@ window.SUPABASE_KEY = "sb_publishable_7b3ZgZVgL33jdsCJKwYjKg_hheM1TBF";
 
 <!-- MAIN JAVASCRIPT -->
 <script src="script.js"></script>
+<div id="projectModal" class="modal" style="display:none;">
+  <div class="modal-content">
+    <h2>Create New Project</h2>
 
+    <input
+      type="text"
+      id="newProjectName"
+      placeholder="Enter project name"
+      required
+    >
+
+    <textarea
+      id="newProjectDescription"
+      placeholder="Project description"
+    ></textarea>
+
+    <button onclick="submitProject()">Create Project</button>
+    <button onclick="closeProjectModal()">Cancel</button>
+
+    <p id="projectMessage"></p>
+  </div>
+</div>
 </body>
 </html>
