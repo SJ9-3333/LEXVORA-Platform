@@ -1,356 +1,194 @@
-// ==========================================
-// LEXVORA PLATFORM - PROJECT WORKSPACE
-// Complete project.js replacement
-// ==========================================
+// ==================================================
+// LEXVORA PLATFORM
+// COMPLETE PROJECT WORKSPACE - project.js
+// ==================================================
+
+"use strict";
+
+// ==================================================
+// 1. SUPABASE CONFIGURATION
+// ==================================================
+
+if (!window.supabase) {
+  alert("Supabase library not loaded. Check project.html");
+  throw new Error("Supabase library missing");
+}
+
+if (!window.SUPABASE_URL || !window.SUPABASE_KEY) {
+  alert("Please add Supabase URL and Publishable Key in project.html");
+  throw new Error("Supabase configuration missing");
+}
 
 const db = window.supabase.createClient(
   window.SUPABASE_URL,
   window.SUPABASE_KEY
 );
 
+const BUCKET = "project-files";
+
+// ==================================================
+// 2. GLOBAL VARIABLES
+// ==================================================
+
 let currentUser = null;
 let currentProject = null;
-let projectZip = null;
+
 let zipFiles = {};
 let blobUrls = {};
+
 let editor = null;
 let selectedFile = null;
+
 let previewPath = "index.html";
-let initialized = false;
-let activeFeature = null;
+let isInitialized = false;
 
-const projectId = new URLSearchParams(location.search).get("id");
-const $ = id => document.getElementById(id);
+// ==================================================
+// 3. HTML ELEMENT HELPER
+// ==================================================
 
-const featureTables = {
-  issues: {
-    table: "project_issues",
-    label: "Issues",
-    fields: [
-      { key: "title", label: "Issue title", type: "text", required: true },
-      { key: "description", label: "Description", type: "textarea" },
-      {
-        key: "status",
-        label: "Status",
-        type: "select",
-        options: ["open", "in progress", "closed"],
-        default: "open"
-      }
-    ],
-    display: ["title", "description", "status"]
-  },
-
-  pulls: {
-    table: "pull_requests",
-    label: "Pull Requests",
-    fields: [
-      { key: "title", label: "Pull request title", type: "text", required: true },
-      { key: "description", label: "Description", type: "textarea" },
-      {
-        key: "status",
-        label: "Status",
-        type: "select",
-        options: ["open", "review", "merged", "closed"],
-        default: "open"
-      }
-    ],
-    display: ["title", "description", "status"]
-  },
-
-  branches: {
-    table: "project_branches",
-    label: "Branches",
-    fields: [
-      {
-        key: "branch_name",
-        label: "Branch name",
-        type: "text",
-        required: true
-      }
-    ],
-    display: ["branch_name"]
-  },
-
-  commits: {
-    table: "project_commits",
-    label: "Commit History",
-    fields: [
-      {
-        key: "commit_message",
-        label: "Commit message",
-        type: "text",
-        required: true
-      }
-    ],
-    display: ["commit_message"]
-  },
-
-  releases: {
-    table: "project_releases",
-    label: "Releases",
-    fields: [
-      {
-        key: "version",
-        label: "Version (e.g. v1.0.0)",
-        type: "text",
-        required: true
-      },
-      {
-        key: "description",
-        label: "Release notes",
-        type: "textarea"
-      }
-    ],
-    display: ["version", "description"]
-  }
-};
-
-// ==========================================
-// COMMON FUNCTIONS
-// ==========================================
+function $(id) {
+  return document.getElementById(id);
+}
 
 function showMessage(message) {
-  const status = $("fileManagerStatus");
+  alert(message);
+}
 
-  if (status) {
-    status.textContent = message;
-  } else {
-    console.log(message);
+function setStatus(message) {
+  const el = $("fileManagerStatus");
+
+  if (el) {
+    el.textContent = message;
   }
 }
 
-function escapeFeatureText(value) {
-  return String(value ?? "").replace(/[&<>"']/g, char => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#039;"
-  })[char]);
-}
+function setEditorStatus(message) {
+  const el = $("editorStatus");
 
-// ==========================================
-// CODE EDITOR
-// ==========================================
-
-function initializeEditor() {
-  const textarea = $("codeEditor");
-
-  if (!textarea) {
-    throw new Error("Code Editor element #codeEditor not found.");
+  if (el) {
+    el.textContent = message;
   }
-
-  if (editor) {
-    editor.refresh();
-    return;
-  }
-
-  if (!window.CodeMirror) {
-    throw new Error("CodeMirror library not loaded.");
-  }
-
-  editor = window.CodeMirror.fromTextArea(textarea, {
-    lineNumbers: true,
-    mode: "htmlmixed",
-    theme: "default",
-    lineWrapping: true,
-    tabSize: 2,
-    indentUnit: 2,
-    autoCloseTags: true,
-    autoCloseBrackets: true
-  });
-
-  editor.setSize("100%", "680px");
-
-  editor.on("change", () => {
-    if ($("editorStatus")) {
-      $("editorStatus").textContent = "● Unsaved changes";
-    }
-  });
-
-  setTimeout(() => {
-    if (editor) editor.refresh();
-  }, 100);
 }
 
-function setEditorValue(value) {
-  if (!editor) return;
-
-  editor.setValue(value || "");
-  editor.refresh();
-}
-
-function getEditorValue() {
-  return editor ? editor.getValue() : "";
-}
-
-function setEditorMode(path) {
-  if (!editor) return;
-
-  let mode = "htmlmixed";
-
-  if (/\.css$/i.test(path)) {
-    mode = "css";
-  } else if (/\.js$/i.test(path)) {
-    mode = "javascript";
-  } else if (/\.json$/i.test(path)) {
-    mode = "application/json";
-  } else if (/\.xml$/i.test(path) || /\.svg$/i.test(path)) {
-    mode = "xml";
-  } else if (/\.md$/i.test(path)) {
-    mode = "markdown";
-  } else if (!/\.html?$/i.test(path)) {
-    mode = "text";
-  }
-
-  editor.setOption("mode", mode);
-}
-
-// ==========================================
-// FILE PATH FUNCTIONS
-// ==========================================
+// ==================================================
+// 4. PATH HELPERS
+// ==================================================
 
 function normalizePath(path) {
   return String(path || "")
     .replace(/\\/g, "/")
     .replace(/^\/+/, "")
     .replace(/\/+/g, "/")
-    .replace(/\/$/, "");
+    .trim();
+}
+
+function getFileName(path) {
+  return normalizePath(path).split("/").pop();
+}
+
+function getMimeType(path) {
+  const ext = getFileName(path).split(".").pop().toLowerCase();
+
+  const types = {
+    html: "text/html",
+    htm: "text/html",
+    css: "text/css",
+    js: "text/javascript",
+    json: "application/json",
+    txt: "text/plain",
+    md: "text/markdown",
+    xml: "application/xml",
+    svg: "image/svg+xml",
+    png: "image/png",
+    jpg: "image/jpeg",
+    jpeg: "image/jpeg",
+    gif: "image/gif",
+    webp: "image/webp",
+    ico: "image/x-icon",
+    pdf: "application/pdf",
+    mp3: "audio/mpeg",
+    mp4: "video/mp4",
+    wav: "audio/wav",
+    webm: "video/webm"
+  };
+
+  return types[ext] || "application/octet-stream";
 }
 
 function isTextFile(path) {
-  return /\.(html?|css|js|json|txt|md|xml|svg|php|py|java|ts|jsx|tsx|yml|yaml|sql)$/i.test(path);
+  return /\.(html?|css|js|json|txt|md|xml|svg|csv|yml|yaml|php|py|sql)$/i.test(path);
 }
 
-function getNewPath(message, defaultValue = "") {
-  const value = prompt(message, defaultValue);
+// ==================================================
+// 5. CLEAR OLD BLOB URLS
+// ==================================================
 
-  if (!value || !value.trim()) return null;
+function clearBlobUrls() {
+  Object.values(blobUrls).forEach(url => {
+    URL.revokeObjectURL(url);
+  });
 
-  const raw = value.trim().replace(/\\/g, "/");
-  const path = normalizePath(raw);
-
-  if (
-    !path ||
-    path.split("/").some(part =>
-      !part || part === ".." || part === "."
-    )
-  ) {
-    showMessage("Invalid file path.");
-    return null;
-  }
-
-  return path;
+  blobUrls = {};
 }
 
-// ==========================================
-// STARTER WORKSPACE
-// ==========================================
+// ==================================================
+// 6. CREATE STARTER WORKSPACE
+// ==================================================
 
 function createStarterWorkspace() {
-  zipFiles = {
-    "index.html": {
-      dir: false,
-      content: `<!DOCTYPE html>
+
+  zipFiles = {};
+
+  zipFiles["index.html"] = {
+    dir: false,
+    content: `<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>My Website</title>
-<link rel="stylesheet" href="style.css">
-</head>
-<body>
-<h1>Welcome to My Website</h1>
-<p>Your website is ready to build with LEXVORA Platform.</p>
-<script src="script.js"><\/script>
-</body>
-</html>`
-    },
-
-    "style.css": {
-      dir: false,
-      content: `body {
-  margin: 0;
-  padding: 40px;
+<title>My Project</title>
+<style>
+body {
   font-family: Arial, sans-serif;
-  background: #f5f7ff;
-  color: #17213b;
+  background: #080d1e;
+  color: white;
+  text-align: center;
+  padding: 60px 20px;
 }
 h1 {
   color: #7138ff;
-}`
-    },
-
-    "script.js": {
-      dir: false,
-      content: `console.log("Welcome to LEXVORA Platform!");`
-    }
+}
+</style>
+</head>
+<body>
+<h1>Welcome to My Project</h1>
+<p>Start editing your website in LEXVORA Platform.</p>
+</body>
+</html>`
   };
+
+  selectedFile = "index.html";
+
+  renderFileList();
+  openFile("index.html");
+
+  setStatus("New workspace created.");
 }
 
-// ==========================================
-// INITIALIZE PROJECT
-// ==========================================
-
-async function initializeProject() {
-  if (initialized) return;
-
-  initialized = true;
-
-  try {
-    if (!projectId) {
-      throw new Error("Project ID missing in page URL.");
-    }
-
-    initializeEditor();
-
-    const { data, error } = await db.auth.getSession();
-
-    if (error) throw error;
-
-    currentUser = data.session?.user;
-
-    if (!currentUser) {
-      location.href = "auth.html";
-      return;
-    }
-
-    await loadProject();
-
-    bindEvents();
-    bindFeatureButtons();
-    renderFileList();
-
-    const firstFile = findIndexFile();
-
-    if (firstFile) {
-      await openFile(firstFile);
-      await previewProject();
-    }
-
-    updateProjectInfo();
-    showMessage("Workspace ready.");
-
-    setTimeout(() => {
-      if (editor) editor.refresh();
-    }, 200);
-
-  } catch (error) {
-    console.error("Project initialization error:", error);
-
-    initialized = false;
-
-    showMessage(
-      error.message || "Workspace loading failed."
-    );
-  }
-}
-
-// ==========================================
-// LOAD PROJECT
-// ==========================================
+// ==================================================
+// 7. LOAD PROJECT
+// ==================================================
 
 async function loadProject() {
+
+  const params = new URLSearchParams(window.location.search);
+  const projectId = params.get("id");
+
+  if (!projectId) {
+    showMessage("Project ID missing in URL.");
+    return false;
+  }
+
   const { data, error } = await db
     .from("projects")
     .select("*")
@@ -358,25 +196,39 @@ async function loadProject() {
     .eq("user_id", currentUser.id)
     .single();
 
-  if (error) throw error;
+  if (error || !data) {
+    console.error(error);
+    showMessage("Project not found or access denied.");
+    return false;
+  }
 
   currentProject = data;
 
+  updateProjectInfo();
+
   if (currentProject.file_path) {
-    await extractZip();
+    const loaded = await extractZip();
+
+    if (!loaded) {
+      createStarterWorkspace();
+    }
   } else {
     createStarterWorkspace();
   }
 
-  updateProjectInfo();
+  return true;
 }
 
+// ==================================================
+// 8. PROJECT INFORMATION
+// ==================================================
+
 function updateProjectInfo() {
+
   if (!currentProject) return;
 
   if ($("projectTitle")) {
-    $("projectTitle").textContent =
-      currentProject.title || "My Project";
+    $("projectTitle").textContent = currentProject.title || "Untitled Project";
   }
 
   if ($("projectDescription")) {
@@ -386,8 +238,8 @@ function updateProjectInfo() {
 
   if ($("ownerName")) {
     $("ownerName").textContent =
-      currentUser?.user_metadata?.full_name ||
-      currentUser?.email ||
+      currentUser.user_metadata?.full_name ||
+      currentUser.email ||
       "User";
   }
 
@@ -395,906 +247,898 @@ function updateProjectInfo() {
     $("projectDate").textContent =
       currentProject.created_at
         ? new Date(currentProject.created_at).toLocaleDateString()
-        : "-";
+        : "";
   }
 }
 
-// ==========================================
-// EXTRACT ZIP
-// ==========================================
+// ==================================================
+// 9. DOWNLOAD AND EXTRACT ZIP
+// ==================================================
 
 async function extractZip() {
-  if (!window.JSZip) {
-    throw new Error("JSZip library missing.");
-  }
 
-  const { data, error } = await db.storage
-    .from("project-files")
-    .download(currentProject.file_path);
+  try {
 
-  if (error) throw error;
+    setStatus("Loading project files...");
 
-  projectZip = await JSZip.loadAsync(data);
-  zipFiles = {};
+    const { data, error } = await db.storage
+      .from(BUCKET)
+      .download(currentProject.file_path);
 
-  for (const [path, entry] of Object.entries(projectZip.files)) {
+    if (error || !data) {
+      console.error(error);
+      setStatus("Could not download project ZIP.");
+      return false;
+    }
 
-    if (entry.dir) {
-      zipFiles[normalizePath(path) + "/"] = {
-        dir: true,
+    const zip = await JSZip.loadAsync(data);
+
+    zipFiles = {};
+
+    for (const [path, file] of Object.entries(zip.files)) {
+
+      if (file.dir) {
+
+        zipFiles[normalizePath(path)] = {
+          dir: true,
+          content: ""
+        };
+
+      } else {
+
+        const normalized = normalizePath(path);
+
+        if (isTextFile(normalized)) {
+
+          zipFiles[normalized] = {
+            dir: false,
+            content: await file.async("string")
+          };
+
+        } else {
+
+          zipFiles[normalized] = {
+            dir: false,
+            content: await file.async("uint8array")
+          };
+
+        }
+      }
+    }
+
+    if (!zipFiles["index.html"]) {
+      zipFiles["index.html"] = {
+        dir: false,
         content: ""
       };
-
-    } else if (isTextFile(path)) {
-      zipFiles[normalizePath(path)] = {
-        dir: false,
-        content: await entry.async("text")
-      };
-
-    } else {
-      zipFiles[normalizePath(path)] = {
-        dir: false,
-        content: await entry.async("uint8array")
-      };
     }
-  }
 
-  clearBlobUrls();
-}
+    renderFileList();
+    openFile("index.html");
 
-// ==========================================
-// FIND INDEX FILE
-// ==========================================
+    setStatus("Project files loaded successfully.");
 
-function findIndexFile() {
-  if (zipFiles["index.html"]) {
-    return "index.html";
-  }
+    return true;
 
-  return Object.keys(zipFiles).find(path =>
-    !zipFiles[path].dir &&
-    /(^|\/)index\.html?$/i.test(path)
-  ) || null;
-}
+  } catch (error) {
 
-// ==========================================
-// SYNC EDITOR
-// ==========================================
+    console.error("ZIP extraction error:", error);
+    setStatus("ZIP extraction failed.");
 
-function syncEditor() {
-  if (
-    !selectedFile ||
-    !editor ||
-    !zipFiles[selectedFile] ||
-    zipFiles[selectedFile].dir
-  ) {
-    return;
-  }
-
-  if (isTextFile(selectedFile)) {
-    zipFiles[selectedFile].content = editor.getValue();
+    return false;
   }
 }
 
-// ==========================================
-// FILE LIST
-// ==========================================
+// ==================================================
+// 10. RENDER FILE MANAGER
+// ==================================================
 
 function renderFileList() {
-  const manager = $("fileManagerList");
-  const bottomList = $("fileList");
 
-  const paths = Object.keys(zipFiles).sort((a, b) => {
-    if (zipFiles[a].dir && !zipFiles[b].dir) return -1;
-    if (!zipFiles[a].dir && zipFiles[b].dir) return 1;
-    return a.localeCompare(b);
-  });
+  const list = $("fileManagerList");
+  const oldList = $("fileList");
 
-  if (manager) manager.innerHTML = "";
-  if (bottomList) bottomList.innerHTML = "";
+  const paths = Object.keys(zipFiles).sort();
 
-  if (!paths.length) {
-    if (manager) manager.textContent = "No files created.";
-    if (bottomList) bottomList.textContent = "No files created.";
-    return;
+  if (list) {
+
+    list.innerHTML = "";
+
+    paths.forEach(path => {
+
+      const file = zipFiles[path];
+
+      const item = document.createElement("div");
+
+      item.className = "file-item";
+
+      item.style.padding = "8px";
+      item.style.cursor = "pointer";
+
+      item.style.color =
+        selectedFile === path ? "#13d6a0" : "inherit";
+
+      item.textContent =
+        (file.dir ? "📁 " : "📄 ") + path;
+
+      item.onclick = () => {
+
+        if (file.dir) return;
+
+        openFile(path);
+
+      };
+
+      list.appendChild(item);
+
+    });
   }
 
-  paths.forEach(path => {
-    const file = zipFiles[path];
+  if (oldList) {
 
-    const row = document.createElement("div");
+    oldList.innerHTML = "";
 
-    row.className =
-      "file-row" +
-      (selectedFile === path ? " active" : "");
+    paths.forEach(path => {
 
-    row.textContent =
-      (file.dir ? "📁 " : "📄 ") +
-      path.replace(/\/$/, "").split("/").pop();
+      const file = zipFiles[path];
 
-    row.title = path;
-
-    if (!file.dir) {
-      row.addEventListener("click", () => openFile(path));
-    }
-
-    if (manager) {
-      manager.appendChild(row);
-    }
-
-    if (bottomList) {
       const item = document.createElement("div");
 
       item.textContent =
         (file.dir ? "📁 " : "📄 ") + path;
 
-      item.style.cssText =
-        "padding:5px;cursor:pointer;overflow-wrap:anywhere";
+      item.style.cursor = "pointer";
+      item.style.padding = "5px";
 
-      if (!file.dir) {
-        item.addEventListener("click", () => openFile(path));
-      }
+      item.onclick = () => {
+        if (!file.dir) openFile(path);
+      };
 
-      bottomList.appendChild(item);
-    }
-  });
+      oldList.appendChild(item);
+
+    });
+  }
 }
 
-// ==========================================
-// OPEN FILE
-// ==========================================
+// ==================================================
+// 11. INITIALIZE CODE EDITOR
+// ==================================================
 
-async function openFile(path) {
+function initializeEditor() {
+
+  const textarea = $("codeEditor");
+
+  if (!textarea) return;
+
+  if (window.CodeMirror) {
+
+    editor = CodeMirror.fromTextArea(textarea, {
+      lineNumbers: true,
+      mode: "htmlmixed",
+      theme: "dracula",
+      lineWrapping: true,
+      autoCloseTags: true,
+      autoCloseBrackets: true
+    });
+
+  } else {
+
+    editor = {
+      getValue: () => textarea.value,
+      setValue: value => {
+        textarea.value = value;
+      },
+      refresh: () => {}
+    };
+
+  }
+}
+
+// ==================================================
+// 12. OPEN FILE
+// ==================================================
+
+function openFile(path) {
+
   path = normalizePath(path);
-
-  syncEditor();
 
   const file = zipFiles[path];
 
-  if (!file || file.dir) {
-    showMessage("File not found.");
-    return;
-  }
+  if (!file || file.dir) return;
 
   selectedFile = path;
 
-  if (!isTextFile(path)) {
-    setEditorValue("");
+  const filename = $("editorFileName");
 
-    if ($("editorFileName")) {
-      $("editorFileName").textContent = path;
-    }
-
-    if ($("editorStatus")) {
-      $("editorStatus").textContent =
-        "Binary file — preview/download only";
-    }
-
-    renderFileList();
-
-    showMessage(
-      "Binary file selected; text editing is unavailable."
-    );
-
-    return;
+  if (filename) {
+    filename.textContent = path;
   }
 
-  setEditorValue(file.content);
-  setEditorMode(path);
+  if (isTextFile(path)) {
 
-  if ($("editorFileName")) {
-    $("editorFileName").textContent = path;
-  }
+    const content = String(file.content || "");
 
-  if ($("editorStatus")) {
-    $("editorStatus").textContent = "● Ready";
+    if (editor) {
+      editor.setValue(content);
+      editor.refresh();
+    } else if ($("codeEditor")) {
+      $("codeEditor").value = content;
+    }
+
+    setEditorStatus("File ready to edit.");
+
+  } else {
+
+    const message = "Binary file — preview/download only";
+
+    if (editor) {
+      editor.setValue(message);
+    } else if ($("codeEditor")) {
+      $("codeEditor").value = message;
+    }
+
+    setEditorStatus("Binary file. Text editing unavailable.");
+
   }
 
   renderFileList();
-
-  showMessage("File opened: " + path);
 }
 
-// ==========================================
-// CREATE NEW FILE
-// ==========================================
+// ==================================================
+// 13. SYNC EDITOR
+// ==================================================
+
+function syncEditor() {
+
+  if (!selectedFile || !zipFiles[selectedFile]) return;
+
+  if (!isTextFile(selectedFile)) return;
+
+  const content = editor
+    ? editor.getValue()
+    : $("codeEditor")?.value || "";
+
+  zipFiles[selectedFile].content = content;
+}
+
+// ==================================================
+// 14. CREATE NEW FILE
+// ==================================================
 
 function createNewFile() {
-  const path = getNewPath(
+
+  const path = prompt(
     "Enter new file path:",
     "new-file.html"
   );
 
   if (!path) return;
 
-  if (zipFiles[path]) {
-    alert("This file already exists.");
+  const cleanPath = normalizePath(path);
+
+  if (!cleanPath || cleanPath.endsWith("/")) {
+    showMessage("Please enter a valid file name.");
     return;
   }
 
-  zipFiles[path] = {
+  if (zipFiles[cleanPath]) {
+    showMessage("File already exists.");
+    return;
+  }
+
+  zipFiles[cleanPath] = {
     dir: false,
     content: ""
   };
 
+  openFile(cleanPath);
   renderFileList();
-  openFile(path);
 
-  showMessage("New file created.");
+  setStatus("New file created.");
 }
 
-// ==========================================
-// CREATE FOLDER
-// ==========================================
+// ==================================================
+// 15. CREATE NEW FOLDER
+// ==================================================
 
 function createNewFolder() {
-  const path = getNewPath(
-    "Enter folder name:",
+
+  const path = prompt(
+    "Enter new folder path:",
     "new-folder"
   );
 
   if (!path) return;
 
-  const folderPath = path + "/";
+  const cleanPath = normalizePath(path).replace(/\/+$/, "");
 
-  if (zipFiles[folderPath]) {
-    alert("Folder already exists.");
+  if (!cleanPath) return;
+
+  if (zipFiles[cleanPath]) {
+    showMessage("Folder already exists.");
     return;
   }
 
-  zipFiles[folderPath] = {
+  zipFiles[cleanPath] = {
     dir: true,
     content: ""
   };
 
   renderFileList();
 
-  showMessage("Folder created.");
+  setStatus("New folder created.");
 }
 
-// ==========================================
-// RENAME FILE
-// ==========================================
+// ==================================================
+// 16. RENAME FILE
+// ==================================================
 
 function renameSelectedFile() {
+
   if (!selectedFile || !zipFiles[selectedFile]) {
-    alert("Please select a file first.");
+    showMessage("Please select a file first.");
     return;
   }
 
-  const newPath = getNewPath(
+  const newPath = prompt(
     "Enter new file path:",
     selectedFile
   );
 
-  if (!newPath || newPath === selectedFile) return;
+  if (!newPath) return;
 
-  if (zipFiles[newPath]) {
-    alert("File already exists.");
+  const cleanPath = normalizePath(newPath);
+
+  if (!cleanPath || zipFiles[cleanPath]) {
+    showMessage("Invalid path or file already exists.");
     return;
   }
 
-  zipFiles[newPath] = zipFiles[selectedFile];
+  zipFiles[cleanPath] = zipFiles[selectedFile];
 
   delete zipFiles[selectedFile];
 
-  selectedFile = newPath;
+  selectedFile = cleanPath;
 
   renderFileList();
-  openFile(newPath);
+  openFile(cleanPath);
 
-  showMessage("File renamed.");
+  setStatus("File renamed.");
 }
 
-// ==========================================
-// DELETE FILE
-// ==========================================
+// ==================================================
+// 17. DELETE FILE
+// ==================================================
 
 function deleteSelectedFile() {
+
   if (!selectedFile || !zipFiles[selectedFile]) {
-    alert("Please select a file first.");
+    showMessage("Please select a file first.");
     return;
   }
 
-  if (!confirm("Delete selected file?")) return;
+  if (!confirm("Delete " + selectedFile + "?")) return;
 
   delete zipFiles[selectedFile];
 
   selectedFile = null;
 
-  setEditorValue("");
-
   renderFileList();
 
-  showMessage("File deleted.");
+  if (zipFiles["index.html"]) {
+    openFile("index.html");
+  } else {
+    if (editor) editor.setValue("");
+    if ($("codeEditor")) $("codeEditor").value = "";
+    clearPreview();
+  }
+
+  setStatus("File deleted.");
 }
 
-// ==========================================
-// SAVE CURRENT FILE
-// ==========================================
+// ==================================================
+// 18. UPLOAD ZIP
+// ==================================================
 
-function saveCurrentFile() {
-  if (!selectedFile || !zipFiles[selectedFile]) {
-    alert("Select a file first.");
+async function uploadProjectZip(event) {
+
+  const file = event.target.files?.[0];
+
+  if (!file) return;
+
+  if (!file.name.toLowerCase().endsWith(".zip")) {
+    showMessage("Please select a ZIP file.");
+    event.target.value = "";
     return;
   }
 
-  if (!isTextFile(selectedFile)) {
-    alert("Binary files cannot be edited.");
-    return;
-  }
-
-  syncEditor();
-
-  if ($("editorStatus")) {
-    $("editorStatus").textContent = "● Saved locally";
-  }
-
-  showMessage("Changes saved in workspace. Click Save Project to upload.");
-}
-
-// ==========================================
-// CLEAR BLOB URLS
-// ==========================================
-
-function clearBlobUrls() {
-  Object.values(blobUrls).forEach(url => {
-    try {
-      URL.revokeObjectURL(url);
-    } catch (error) {
-      console.warn(error);
-    }
-  });
-
-  blobUrls = {};
-}
-
-// ==========================================
-// CREATE PREVIEW FILE URL
-// ==========================================
-
-function getPreviewUrl(path) {
-path = normalizePath(path);
-
-if (!zipFiles[path] || zipFiles[path].dir) {
-return null;
-}
-
-if (blobUrls[path]) {
-return blobUrls[path];
-}
-
-const file = zipFiles[path];
-
-let blob;
-
-if (isTextFile(path)) {
-blob = new Blob(
-[file.content],
-{ type: getMimeType(path) }
-);
-} else {
-blob = new Blob(
-[file.content],
-{ type: getMimeType(path) }
-);
-}
-
-blobUrls[path] = URL.createObjectURL(blob);
-
-return blobUrls[path];
-}
-// ==========================================
-// MIME TYPE
-// ==========================================
-
-function getMimeType(path) {
-  const extension = path.split(".").pop().toLowerCase();
-
-  const types = {
-    html: "text/html",
-    htm: "text/html",
-    css: "text/css",
-    js: "application/javascript",
-    json: "application/json",
-    txt: "text/plain",
-    md: "text/markdown",
-    svg: "image/svg+xml",
-    png: "image/png",
-    jpg: "image/jpeg",
-    jpeg: "image/jpeg",
-    gif: "image/gif",
-    webp: "image/webp",
-    pdf: "application/pdf",
-    xml: "application/xml"
-  };
-
-  return types[extension] || "application/octet-stream";
-}
-
-// ==========================================
-// PREVIEW HTML
-// ==========================================
-
-function buildPreviewHTML() {
-  syncEditor();
-
-  const indexFile = findIndexFile();
-
-  if (!indexFile) {
-    return `
-      <!DOCTYPE html>
-      <html>
-      <body style="font-family:Arial;padding:30px">
-        <h2>No index.html found</h2>
-        <p>Create an index.html file to preview your website.</p>
-      </body>
-      </html>
-    `;
-  }
-
-  let html = String(zipFiles[indexFile].content || "");
-
-  const basePath = indexFile.includes("/")
-    ? indexFile.substring(0, indexFile.lastIndexOf("/") + 1)
-    : "";
-
-  // Replace local CSS references
-  html = html.replace(
-    /(<link\b[^>]*href=["'])(?!https?:|\/\/|#|data:|blob:)([^"']+)(["'][^>]*>)/gi,
-    (match, start, href, end) => {
-      const path = normalizePath(basePath + href.split("?")[0]);
-
-      const url = getPreviewUrl(path);
-
-      return url
-        ? start + url + end
-        : match;
-    }
-  );
-
-  // Replace local JavaScript references
-  html = html.replace(
-    /(<script\b[^>]*src=["'])(?!https?:|\/\/|#|data:|blob:)([^"']+)(["'][^>]*>)/gi,
-    (match, start, src, end) => {
-      const path = normalizePath(basePath + src.split("?")[0]);
-
-      const url = getPreviewUrl(path);
-
-      return url
-        ? start + url + end
-        : match;
-    }
-  );
-
-  // Replace local image references
-  html = html.replace(
-    /(<img\b[^>]*src=["'])(?!https?:|\/\/|#|data:|blob:)([^"']+)(["'][^>]*>)/gi,
-    (match, start, src, end) => {
-      const path = normalizePath(basePath + src.split("?")[0]);
-
-      const url = getPreviewUrl(path);
-
-      return url
-        ? start + url + end
-        : match;
-    }
-  );
-
-  return html;
-}
-
-// ==========================================
-// LIVE PREVIEW
-// ==========================================
-
-async function previewProject() {
   try {
-    const frame = $("previewFrame");
 
-    if (!frame) {
-      showMessage("Preview iframe not found.");
-      return;
+    const zip = await JSZip.loadAsync(file);
+
+    syncEditor();
+    zipFiles = {};
+
+    for (const [path, entry] of Object.entries(zip.files)) {
+
+      const normalized = normalizePath(path);
+
+      if (entry.dir) {
+
+        zipFiles[normalized] = {
+          dir: true,
+          content: ""
+        };
+
+      } else if (isTextFile(normalized)) {
+
+        zipFiles[normalized] = {
+          dir: false,
+          content: await entry.async("string")
+        };
+
+      } else {
+
+        zipFiles[normalized] = {
+          dir: false,
+          content: await entry.async("uint8array")
+        };
+
+      }
     }
 
-    const html = buildPreviewHTML();
+    if (!zipFiles["index.html"]) {
+      zipFiles["index.html"] = {
+        dir: false,
+        content: ""
+      };
+    }
 
-    frame.srcdoc = html;
+    selectedFile = "index.html";
 
-    showMessage("Live preview updated.");
+    renderFileList();
+    openFile("index.html");
+
+    setStatus("ZIP imported. Save Project to Cloud to store it.");
 
   } catch (error) {
-    console.error("Preview error:", error);
 
-    showMessage(
-      "Preview failed: " + error.message
-    );
+    console.error(error);
+    showMessage("ZIP upload failed.");
+
   }
+
+  event.target.value = "";
 }
 
-// ==========================================
-// PREVIEW SELECTED FILE
-// ==========================================
+// ==================================================
+// 19. CREATE ZIP
+// ==================================================
 
-function previewSelectedFile() {
-  if (!selectedFile) {
-    alert("Select a file first.");
-    return;
-  }
+async function createProjectZip() {
 
-  const url = getPreviewUrl(selectedFile);
+  syncEditor();
 
-  if (!url) {
-    alert("File preview unavailable.");
-    return;
-  }
+  const zip = new JSZip();
 
-  window.open(url, "_blank");
-}
+  for (const [path, file] of Object.entries(zipFiles)) {
 
-// ==========================================
-// SAVE PROJECT TO SUPABASE
-// ==========================================
+    if (file.dir) {
 
-async function saveProject() {
-  if (!currentProject || !currentUser) return;
+      zip.folder(path);
 
-  try {
-    syncEditor();
-
-    if (!window.JSZip) {
-      throw new Error("JSZip library not loaded.");
-    }
-
-    showMessage("Preparing project ZIP...");
-
-    const zip = new JSZip();
-
-    for (const [path, file] of Object.entries(zipFiles)) {
-
-      if (file.dir) {
-        zip.folder(path.replace(/\/$/, ""));
-        continue;
-      }
+    } else {
 
       zip.file(path, file.content);
+
     }
-
-    const zipBlob = await zip.generateAsync({
-      type: "blob",
-      compression: "DEFLATE",
-      compressionOptions: {
-        level: 6
-      }
-    });
-
-    const filePath =
-      currentUser.id +
-      "/" +
-      currentProject.id +
-      "/" +
-      "project-" +
-      Date.now() +
-      ".zip";
-
-    showMessage("Uploading project...");
-
-    const { error: uploadError } = await db.storage
-      .from("project-files")
-      .upload(filePath, zipBlob, {
-        contentType: "application/zip",
-        upsert: false
-      });
-
-    if (uploadError) throw uploadError;
-
-    const { error: updateError } = await db
-      .from("projects")
-      .update({
-        file_path: filePath,
-        file_name: "project.zip",
-        file_size: zipBlob.size,
-        updated_at: new Date().toISOString()
-      })
-      .eq("id", currentProject.id)
-      .eq("user_id", currentUser.id);
-
-    if (updateError) {
-      await db.storage
-        .from("project-files")
-        .remove([filePath]);
-
-      throw updateError;
-    }
-
-    const oldPath = currentProject.file_path;
-
-    currentProject.file_path = filePath;
-    currentProject.file_name = "project.zip";
-    currentProject.file_size = zipBlob.size;
-
-    if (oldPath && oldPath !== filePath) {
-      const { error: deleteError } = await db.storage
-        .from("project-files")
-        .remove([oldPath]);
-
-      if (deleteError) {
-        console.warn("Old ZIP cleanup failed:", deleteError.message);
-      }
-    }
-
-    clearBlobUrls();
-
-    if ($("editorStatus")) {
-      $("editorStatus").textContent = "● Saved to cloud";
-    }
-
-    showMessage("Project successfully saved to Supabase.");
-
-  } catch (error) {
-    console.error("Save project error:", error);
-
-    showMessage(
-      "Save failed: " + error.message
-    );
-
-    alert("Save failed: " + error.message);
   }
+
+  return await zip.generateAsync({
+    type: "blob",
+    compression: "DEFLATE",
+    compressionOptions: {
+      level: 6
+    }
+  });
 }
 
-// ==========================================
-// DOWNLOAD PROJECT ZIP
-// ==========================================
+// ==================================================
+// 20. DOWNLOAD PROJECT ZIP
+// ==================================================
 
 async function downloadProject() {
+
   try {
-    if (!currentProject?.file_path) {
-      alert("Project ZIP not found. Save project first.");
-      return;
-    }
 
-    showMessage("Preparing download...");
+    const blob = await createProjectZip();
 
-    const { data, error } = await db.storage
-      .from("project-files")
-      .download(currentProject.file_path);
-
-    if (error) throw error;
-
-    const url = URL.createObjectURL(data);
+    const url = URL.createObjectURL(blob);
 
     const link = document.createElement("a");
 
     link.href = url;
-
     link.download =
-      currentProject.file_name || "project.zip";
+      (currentProject?.title || "LEXVORA-Project") + ".zip";
 
     document.body.appendChild(link);
 
     link.click();
-
     link.remove();
 
-    setTimeout(() => {
-            URL.revokeObjectURL(url);
-    }, 1000);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
 
-    showMessage("Project download started.");
+    setStatus("ZIP downloaded.");
 
   } catch (error) {
-    console.error("Download error:", error);
-    alert("Download failed: " + error.message);
+
+    console.error(error);
+    showMessage("Download failed.");
+
   }
 }
 
-// ==========================================
-// SAVE PROJECT TO SUPABASE
-// ==========================================
+// ==================================================
+// 21. SAVE PROJECT TO CLOUD
+// ==================================================
 
 async function saveProject() {
-  if (!currentProject || !currentUser) {
-    alert("Project or user not found.");
+
+  if (!currentUser || !currentProject) {
+    showMessage("Project not loaded.");
     return;
   }
 
   try {
-    // Sync current editor content
-    if (selectedFile && editor && zipFiles[selectedFile]) {
-      syncEditor();
-    }
 
-    if (!window.JSZip) {
-      throw new Error("JSZip library not loaded.");
-    }
+    setStatus("Saving project to cloud...");
 
-    showMessage("Preparing project ZIP...");
+    const blob = await createProjectZip();
 
-    const zip = new JSZip();
-
-    // Add all project files
-    for (const [path, file] of Object.entries(zipFiles)) {
-      if (file.dir) {
-        zip.folder(path.replace(/\/$/, ""));
-      } else {
-        zip.file(path, file.content);
-      }
-    }
-
-    const zipBlob = await zip.generateAsync({
-      type: "blob",
-      compression: "DEFLATE",
-      compressionOptions: { level: 6 }
-    });
+    const fileName =
+      Date.now() + "-updated.zip";
 
     const filePath =
       currentUser.id + "/" +
       currentProject.id + "/" +
-      "project-" + Date.now() + ".zip";
-
-    showMessage("Uploading project to Supabase...");
+      fileName;
 
     const { error: uploadError } = await db.storage
-      .from("project-files")
-      .upload(filePath, zipBlob, {
+      .from(BUCKET)
+      .upload(filePath, blob, {
         contentType: "application/zip",
         upsert: false
       });
 
-    if (uploadError) throw uploadError;
+    if (uploadError) {
+      throw uploadError;
+    }
 
-    const oldPath = currentProject.file_path;
-
-    const { data: updatedProject, error: updateError } = await db
+    const { data, error: updateError } = await db
       .from("projects")
       .update({
         file_path: filePath,
-        file_name: "project.zip",
-        file_size: zipBlob.size,
+        file_name: fileName,
+        file_size: blob.size,
         updated_at: new Date().toISOString()
       })
       .eq("id", currentProject.id)
       .eq("user_id", currentUser.id)
       .select("id");
 
-    if (updateError) {
-      await db.storage.from("project-files").remove([filePath]);
-      throw updateError;
+    if (updateError || !data || data.length === 0) {
+
+      await db.storage.from(BUCKET).remove([filePath]);
+
+      throw updateError || new Error("Project record was not updated.");
+
     }
 
-    if (!updatedProject || updatedProject.length === 0) {
-      await db.storage.from("project-files").remove([filePath]);
-      throw new Error("Project database record was not updated.");
-    }
+    const oldPath = currentProject.file_path;
 
     currentProject.file_path = filePath;
-    currentProject.file_name = "project.zip";
-    currentProject.file_size = zipBlob.size;
+    currentProject.file_name = fileName;
+    currentProject.file_size = blob.size;
 
     if (oldPath && oldPath !== filePath) {
-      const { error } = await db.storage
-        .from("project-files")
+
+      const { error: removeError } = await db.storage
+        .from(BUCKET)
         .remove([oldPath]);
 
-      if (error) console.warn(error.message);
+      if (removeError) {
+        console.warn("Old ZIP could not be removed:", removeError);
+      }
+
     }
 
-    clearBlobUrls();
+    setStatus("Project saved to cloud successfully.");
 
-    if ($("editorStatus")) {
-      $("editorStatus").textContent = "● Saved to cloud";
-    }
-
-    showMessage("Project successfully saved to Supabase!");
+    showMessage("Project saved successfully!");
 
   } catch (error) {
+
     console.error("Save project error:", error);
-    showMessage("Save failed: " + error.message);
-    alert("Save failed: " + error.message);
+
+    setStatus("Cloud save failed.");
+
+    showMessage(
+      "Cloud save failed: " + (error.message || "Unknown error")
+    );
+
   }
 }
-// ==========================================
-// UPLOAD ZIP FILE
-// ==========================================
 
-async function uploadProjectZip(event) {
-  const file = event.target.files?.[0];
+// ==================================================
+// 22. SAVE CURRENT FILE
+// ==================================================
 
-  if (!file) return;
+function saveCurrentFile() {
 
-  if (!file.name.toLowerCase().endsWith(".zip")) {
-    alert("Please select a ZIP file.");
-    event.target.value = "";
+  if (!selectedFile) {
+    showMessage("Please select a file.");
+    return;
+  }
+
+  syncEditor();
+
+  setEditorStatus("Changes saved in workspace.");
+
+  setStatus("Click Save Project to Cloud to permanently save.");
+
+  renderFileList();
+}
+
+// ==================================================
+// 23. GET FILE BLOB URL
+// ==================================================
+
+function getPreviewUrl(path) {
+
+  path = normalizePath(path);
+
+  const file = zipFiles[path];
+
+  if (!file || file.dir) return "";
+
+  if (blobUrls[path]) {
+    return blobUrls[path];
+  }
+
+  const blob = new Blob(
+    [file.content],
+    { type: getMimeType(path) }
+  );
+
+  const url = URL.createObjectURL(blob);
+
+  blobUrls[path] = url;
+
+  return url;
+}
+
+// ==================================================
+// 24. FIND INDEX FILE
+// ==================================================
+
+function findIndexFile() {
+
+  if (zipFiles["index.html"]) return "index.html";
+
+  const found = Object.keys(zipFiles).find(path =>
+    /(^|\/)index\.html$/i.test(path)
+  );
+
+  return found || null;
+}
+
+// ==================================================
+// 25. RESOLVE ASSET PATH
+// ==================================================
+
+function resolveAssetPath(source, basePath) {
+
+  if (!source) return source;
+
+  source = source.trim();
+
+  if (
+    source.startsWith("http://") ||
+    source.startsWith("https://") ||
+    source.startsWith("data:") ||
+    source.startsWith("blob:") ||
+    source.startsWith("#") ||
+    source.startsWith("mailto:") ||
+    source.startsWith("tel:") ||
+    source.startsWith("//") ||
+    source.startsWith("javascript:")
+  ) {
+    return source;
+  }
+
+  const clean = source.split("?")[0].split("#")[0];
+
+  let path;
+
+  if (clean.startsWith("/")) {
+
+    path = normalizePath(clean);
+
+  } else {
+
+    const folder = basePath.includes("/")
+      ? basePath.substring(0, basePath.lastIndexOf("/") + 1)
+      : "";
+
+    path = normalizePath(folder + clean);
+
+  }
+
+  if (zipFiles[path] && !zipFiles[path].dir) {
+    return getPreviewUrl(path);
+  }
+
+  return source;
+}
+
+// ==================================================
+// 26. BUILD PREVIEW HTML
+// ==================================================
+
+function buildPreviewHTML() {
+
+  syncEditor();
+
+  const indexPath = findIndexFile();
+
+  if (!indexPath) {
+    return "<h2>index.html not found</h2>";
+  }
+
+  let html = String(zipFiles[indexPath].content || "");
+
+  if (!html.trim()) {
+    return "<h2>Welcome to LEXVORA Platform</h2><p>Your index.html is empty.</p>";
+  }
+
+  const basePath = indexPath;
+
+  html = html.replace(
+    /(<img\b[^>]*?\bsrc\s*=\s*)(["'])(.*?)\2/gi,
+    (match, start, quote, src) =>
+      start + quote + resolveAssetPath(src, basePath) + quote
+  );
+
+  html = html.replace(
+    /(<script\b[^>]*?\bsrc\s*=\s*)(["'])(.*?)\2/gi,
+    (match, start, quote, src) =>
+      start + quote + resolveAssetPath(src, basePath) + quote
+  );
+
+  html = html.replace(
+    /(<link\b[^>]*?\bhref\s*=\s*)(["'])(.*?)\2/gi,
+    (match, start, quote, href) =>
+      start + quote + resolveAssetPath(href, basePath) + quote
+  );
+
+  html = html.replace(
+    /(<source\b[^>]*?\bsrc\s*=\s*)(["'])(.*?)\2/gi,
+    (match, start, quote, src) =>
+      start + quote + resolveAssetPath(src, basePath) + quote
+  );
+
+  html = html.replace(
+    /(<video\b[^>]*?\bposter\s*=\s*)(["'])(.*?)\2/gi,
+    (match, start, quote, src) =>
+      start + quote + resolveAssetPath(src, basePath) + quote
+  );
+
+  html = html.replace(
+    /url\((["']?)(?!data:|https?:|blob:|\/\/|#)([^)'"]+)\1\)/gi,
+    (match, quote, src) =>
+      "url('" + resolveAssetPath(src, basePath) + "')"
+  );
+
+  return html;
+}
+
+// ==================================================
+// 27. PREVIEW PROJECT
+// ==================================================
+
+function previewProject() {
+
+  const frame = $("previewFrame");
+
+  if (!frame) {
+    showMessage("Preview frame not found.");
     return;
   }
 
   try {
-    if (!window.JSZip) {
-      throw new Error("JSZip library not loaded.");
-    }
-
-    showMessage("Reading ZIP file...");
-
-    const zip = await JSZip.loadAsync(file);
-
-    const newFiles = {};
-
-    for (const [path, entry] of Object.entries(zip.files)) {
-
-      if (entry.dir) {
-        newFiles[normalizePath(path) + "/"] = {
-          dir: true,
-          content: ""
-        };
-
-      } else if (isTextFile(path)) {
-        newFiles[normalizePath(path)] = {
-          dir: false,
-          content: await entry.async("text")
-        };
-
-      } else {
-        newFiles[normalizePath(path)] = {
-          dir: false,
-          content: await entry.async("uint8array")
-        };
-      }
-    }
-
-    zipFiles = newFiles;
 
     clearBlobUrls();
 
-    selectedFile = null;
+    const html = buildPreviewHTML();
 
-    setEditorValue("");
+    frame.srcdoc = html;
 
-    renderFileList();
-
-    const first = findIndexFile();
-
-    if (first) {
-      await openFile(first);
-      await previewProject();
-    }
-
-    showMessage(
-      "ZIP imported. Click Save Project to upload it to cloud."
-    );
+    setStatus("Website preview updated.");
 
   } catch (error) {
-    console.error("ZIP upload error:", error);
 
-    alert("ZIP import failed: " + error.message);
+    console.error("Preview error:", error);
 
-  } finally {
-    event.target.value = "";
+    showMessage("Preview failed: " + error.message);
+
   }
 }
 
-// ==========================================
-// PROJECT RENAME
-// ==========================================
+// ==================================================
+// 28. CLEAR PREVIEW
+// ==================================================
+
+function clearPreview() {
+
+  const frame = $("previewFrame");
+
+  if (frame) {
+    frame.srcdoc = "";
+  }
+
+}
+
+// ==================================================
+// 29. PREVIEW SELECTED FILE
+// ==================================================
+
+function previewSelectedFile() {
+
+  if (!selectedFile) {
+    showMessage("Select a file first.");
+    return;
+  }
+
+  const url = getPreviewUrl(selectedFile);
+
+  if (!url) {
+    showMessage("File preview unavailable.");
+    return;
+  }
+
+  window.open(url, "_blank");
+
+}
+
+// ==================================================
+// 30. RENAME PROJECT
+// ==================================================
 
 async function renameProject() {
+
+  if (!currentProject) return;
+
   const title = prompt(
-    "openProjectModal():",
-    currentProject?.title || ""
+    "Enter new project name:",
+    currentProject.title || ""
   );
 
   if (!title || !title.trim()) return;
 
-  const { error } = await db
+  const { data, error } = await db
     .from("projects")
     .update({
-      title: title.trim(),
-      updated_at: new Date().toISOString()
+      title: title.trim()
     })
     .eq("id", currentProject.id)
-    .eq("user_id", currentUser.id);
+    .eq("user_id", currentUser.id)
+    .select("id");
 
-  if (error) {
-    alert(error.message);
+  if (error || !data || data.length === 0) {
+
+    console.error(error);
+    showMessage("Project rename failed.");
+
     return;
   }
 
@@ -1302,20 +1146,35 @@ async function renameProject() {
 
   updateProjectInfo();
 
-  showMessage("Project renamed.");
+  showMessage("Project renamed successfully.");
+
 }
 
-// ==========================================
-// DELETE PROJECT
-// ==========================================
+// ==================================================
+// 31. DELETE PROJECT
+// ==================================================
 
 async function deleteProject() {
-  if (!confirm(
-    "Are you sure you want to permanently delete this project?"
-  )) return;
+
+  if (!currentProject) return;
+
+  if (!confirm("Are you sure you want to delete this project?")) {
+    return;
+  }
 
   try {
-    const filePath = currentProject.file_path;
+
+    if (currentProject.file_path) {
+
+      const { error: storageError } = await db.storage
+        .from(BUCKET)
+        .remove([currentProject.file_path]);
+
+      if (storageError) {
+        throw storageError;
+      }
+
+    }
 
     const { error } = await db
       .from("projects")
@@ -1325,150 +1184,185 @@ async function deleteProject() {
 
     if (error) throw error;
 
-    if (filePath) {
-      const { error: storageError } = await db.storage
-        .from("project-files")
-        .remove([filePath]);
+    showMessage("Project deleted.");
 
-      if (storageError) {
-        console.warn(storageError.message);
-      }
-    }
-
-    alert("Project deleted.");
-
-    location.href = "index.html";
+    window.location.href = "index.html";
 
   } catch (error) {
-    alert("Delete failed: " + error.message);
+
+    console.error(error);
+
+    showMessage("Project delete failed: " + error.message);
+
   }
 }
 
-// ==========================================
-// DATABASE FEATURES
-// ==========================================
+// ==================================================
+// 32. FEATURE TABLE CONFIGURATION
+// ==================================================
 
-async function loadFeature(feature) {
-  if (!currentUser || !currentProject) return;
+const featureTables = {
 
-  activeFeature = feature;
+  stars: {
+    table: "project_stars",
+    title: "Stars",
+    fields: []
+  },
 
-  const content = $("featureContent");
-  const heading = $("featureTitle");
+  issues: {
+    table: "project_issues",
+    title: "Issues",
+    fields: [
+      { key: "title", label: "Issue Title" },
+      { key: "description", label: "Description" },
+      { key: "status", label: "Status" }
+    ]
+  },
 
-  if (!content || !heading) {
-    showMessage("Feature HTML elements not found.");
-    return;
+  pulls: {
+    table: "pull_requests",
+    title: "Pull Requests",
+    fields: [
+      { key: "title", label: "Pull Request Title" },
+      { key: "description", label: "Description" },
+      { key: "status", label: "Status" }
+    ]
+  },
+
+  branches: {
+    table: "project_branches",
+    title: "Branches",
+    fields: [
+      { key: "branch_name", label: "Branch Name" }
+    ]
+  },
+
+  commits: {
+    table: "project_commits",
+    title: "Commits",
+    fields: [
+      { key: "commit_message", label: "Commit Message" }
+    ]
+  },
+
+  releases: {
+    table: "project_releases",
+    title: "Releases",
+    fields: [
+      { key: "version", label: "Version" },
+      { key: "description", label: "Description" }
+    ]
+  },
+
+  notifications: {
+    table: "notifications",
+    title: "Notifications",
+    fields: [
+      { key: "title", label: "Title" },
+      { key: "message", label: "Message" }
+    ]
+  },
+
+  profiles: {
+    table: "profiles",
+    title: "Profiles",
+    fields: []
   }
 
-  if (feature === "stars") {
-    heading.textContent = "Project Stars";
-    await showStars(content);
-    return;
-  }
+};
 
-  if (feature === "notifications") {
-    heading.textContent = "Notifications";
-    await showNotifications(content);
-    return;
-  }
+// ==================================================
+// 33. BIND FEATURE BUTTONS
+// ==================================================
 
-  if (feature === "profiles") {
-    heading.textContent = "My Profile";
-    await showProfile(content);
-    return;
-  }
+function bindFeatureButtons() {
 
-  if (feature === "search") {
-    heading.textContent = "Project Search";
+  document.querySelectorAll("[data-feature]").forEach(button => {
 
-    content.innerHTML = `
-      <div class="feature-form">
-        <input id="projectSearchInput"
-          placeholder="Search project records...">
+    button.addEventListener("click", () => {
 
-        <button id="projectSearchButton">
-          Search
-        </button>
-      </div>
+      const feature = button.dataset.feature;
 
-      <div id="projectSearchResults"></div>
-    `;
+      showFeature(feature);
 
-    $("projectSearchButton").onclick =
-      searchProjectRecords;
+    });
 
-    return;
-  }
+  });
+
+}
+
+// ==================================================
+// 34. SHOW FEATURE
+// ==================================================
+
+async function showFeature(feature) {
 
   const config = featureTables[feature];
 
+  const panel = $("featurePanel");
+  const title = $("featureTitle");
+  const content = $("featureContent");
+
+  if (!panel || !title || !content) return;
+
+  panel.style.display = "block";
+
   if (!config) {
-    heading.textContent = feature;
-    content.innerHTML =
-      "<p>This feature needs additional database setup.</p>";
+
+    title.textContent = feature;
+
+    content.textContent =
+      "This feature needs additional database setup.";
+
     return;
   }
 
-  heading.textContent = config.label;
+  title.textContent = config.title;
 
-  const fieldsHTML = config.fields.map(field => {
-    if (field.type === "textarea") {
-      return `
-        <label>${escapeFeatureText(field.label)}</label>
-        <textarea id="field_${field.key}"
-          placeholder="${escapeFeatureText(field.label)}"></textarea>
-      `;
-    }
+  content.innerHTML = "";
 
-    if (field.type === "select") {
-      return `
-        <label>${escapeFeatureText(field.label)}</label>
-        <select id="field_${field.key}">
-          ${field.options.map(option => `
-            <option value="${escapeFeatureText(option)}"
-              ${option === field.default ? "selected" : ""}>
-              ${escapeFeatureText(option)}
-            </option>
-          `).join("")}
-        </select>
-      `;
-    }
+  if (config.fields.length > 0) {
 
-    return `
-      <label>${escapeFeatureText(field.label)}</label>
-      <input id="field_${field.key}"
-        placeholder="${escapeFeatureText(field.label)}"
-        ${field.required ? "required" : ""}>
-    `;
-  }).join("");
+    config.fields.forEach(field => {
 
-  content.innerHTML = `
-    <div class="feature-form">
-      ${fieldsHTML}
+      const label = document.createElement("label");
 
-      <button id="saveFeatureButton">
-        Create ${escapeFeatureText(config.label)}
-      </button>
-    </div>
+      label.textContent = field.label;
 
-    <div id="featureRecords">
-      Loading...
-    </div>
-  `;
+      const input = document.createElement("input");
 
-  $("saveFeatureButton").onclick = () => {
-    addFeature(feature);
-  };
+      input.id = "field_" + field.key;
+      input.placeholder = field.label;
 
-  await showFeatureRecords(feature);
+      input.style.display = "block";
+      input.style.width = "100%";
+      input.style.marginBottom = "10px";
+
+      content.appendChild(label);
+      content.appendChild(input);
+
+    });
+
+    const addButton = document.createElement("button");
+
+    addButton.textContent = "Add " + config.title;
+
+    addButton.onclick = () => addFeature(feature);
+
+    content.appendChild(addButton);
+
+  }
+
+  await loadFeatureRecords(feature);
+
 }
 
-// ==========================================
-// ADD DATABASE RECORD
-// ==========================================
+// ==================================================
+// 35. ADD FEATURE RECORD
+// ==================================================
 
 async function addFeature(feature) {
+
   const config = featureTables[feature];
 
   if (!config || !currentUser || !currentProject) return;
@@ -1479,622 +1373,239 @@ async function addFeature(feature) {
   };
 
   for (const field of config.fields) {
+
     const input = $("field_" + field.key);
 
     record[field.key] = input
       ? input.value.trim()
       : "";
+
   }
-
-  const requiredMissing = config.fields.some(field =>
-    field.required && !record[field.key]
-  );
-
-  if (requiredMissing) {
-    alert("Please fill all required fields.");
-    return;
-  }
-
-  const button = $("saveFeatureButton");
-
-  if (button) button.disabled = true;
-
-  try {
-    const { error } = await db
-      .from(config.table)
-      .insert(record);
-
-    if (error) throw error;
-
-    for (const field of config.fields) {
-      const input = $("field_" + field.key);
-
-      if (input && input.tagName !== "SELECT") {
-        input.value = "";
-      }
-    }
-
-    await showFeatureRecords(feature);
-
-    showMessage(config.label + " created successfully.");
-
-  } catch (error) {
-    alert("Database Error: " + error.message);
-
-  } finally {
-    if (button) button.disabled = false;
-  }
-}
-
-// ==========================================
-// SHOW DATABASE RECORDS
-// ==========================================
-
-async function showFeatureRecords(feature) {
-  const config = featureTables[feature];
-  const box = $("featureRecords");
-
-  if (!config || !box) return;
-
-  box.textContent = "Loading records...";
-
-  const { data, error } = await db
-    .from(config.table)
-    .select("*")
-    .eq("project_id", String(currentProject.id))
-    .order("created_at", { ascending: false });
-
-  if (error) {
-    box.textContent = error.message;
-    return;
-  }
-
-  if (!data || data.length === 0) {
-    box.innerHTML = "<p>No records found.</p>";
-    return;
-  }
-
-  box.innerHTML = data.map(item => {
-    const title =
-      item.title ||
-      item.branch_name ||
-      item.commit_message ||
-      item.version ||
-      "Record";
-
-    return `
-      <div class="feature-record">
-
-        <h3>${escapeFeatureText(title)}</h3>
-
-        ${
-          item.description
-            ? `<p>${escapeFeatureText(item.description)}</p>`
-            : ""
-        }
-
-        ${
-          item.status
-            ? `<small>Status: ${escapeFeatureText(item.status)}</small>`
-            : ""
-        }
-
-        <p>
-          <small>
-            ${item.created_at
-              ? new Date(item.created_at).toLocaleString()
-              : ""}
-          </small>
-        </p>
-
-        ${
-          item.user_id === currentUser.id
-            ? `
-              <button class="delete-feature"
-                data-id="${item.id}"
-                data-feature="${feature}">
-                Delete
-              </button>
-            `
-            : ""
-        }
-
-      </div>
-    `;
-  }).join("");
-
-  box.querySelectorAll(".delete-feature").forEach(button => {
-    button.onclick = () => {
-      deleteFeature(
-        button.dataset.id,
-        button.dataset.feature
-      );
-    };
-  });
-}
-
-// ==========================================
-// DELETE DATABASE RECORD
-// ==========================================
-
-async function deleteFeature(id, feature) {
-  if (!confirm("Delete this record?")) return;
-
-  const config = featureTables[feature];
-
-  if (!config) return;
 
   const { error } = await db
     .from(config.table)
-    .delete()
-    .eq("id", id)
-    .eq("user_id", currentUser.id)
-    .eq("project_id", String(currentProject.id));
+    .insert(record);
 
   if (error) {
-    alert("Delete failed: " + error.message);
+
+    console.error(error);
+
+    showMessage("Could not add record: " + error.message);
+
     return;
   }
 
-  await showFeatureRecords(feature);
+  showMessage("Added successfully.");
 
-  showMessage("Record deleted.");
+  await loadFeatureRecords(feature);
+
 }
 
-// ==========================================
-// PROJECT STARS
-// ==========================================
+// ==================================================
+// 36. LOAD FEATURE RECORDS
+// ==================================================
 
-async function showStars(content) {
-  const { data, error } = await db
-    .from("project_stars")
-    .select("id,user_id")
-    .eq("project_id", String(currentProject.id));
+async function loadFeatureRecords(feature) {
 
-  if (error) {
-    content.textContent = error.message;
-    return;
-  }
+  const config = featureTables[feature];
 
-  const stars = data || [];
+  const content = $("featureContent");
 
-  const starred = stars.some(item =>
-    item.user_id === currentUser.id
-  );
+  if (!config || !content) return;
 
-  content.innerHTML = `
-    <div class="feature-record">
-      <h2>⭐ ${stars.length} Stars</h2>
+  let query = db
+    .from(config.table)
+    .select("*");
 
-      <p>
-        ${starred
-          ? "You have starred this project."
-          : "Show your support for this project."}
-      </p>
+  if (config.table !== "profiles") {
 
-      <button id="toggleStarButton">
-        ${starred ? "Remove Star" : "Give Star"}
-      </button>
-    </div>
-  `;
-
-  $("toggleStarButton").onclick = toggleProjectStar;
-}
-
-// ==========================================
-// TOGGLE PROJECT STAR
-// ==========================================
-
-async function toggleProjectStar() {
-  const { data, error } = await db
-    .from("project_stars")
-    .select("id")
-    .eq("project_id", String(currentProject.id))
-    .eq("user_id", currentUser.id)
-    .maybeSingle();
-
-  if (error) {
-    alert(error.message);
-    return;
-  }
-
-  if (data) {
-    const result = await db
-      .from("project_stars")
-      .delete()
-      .eq("id", data.id)
-      .eq("user_id", currentUser.id);
-
-    if (result.error) {
-      alert(result.error.message);
-      return;
-    }
-
-  } else {
-    const result = await db
-      .from("project_stars")
-      .insert({
-        project_id: String(currentProject.id),
-        user_id: currentUser.id
-      });
-
-    if (result.error) {
-      alert(result.error.message);
-      return;
-    }
-  }
-
-  await showStars($("featureContent"));
-}
-
-// ==========================================
-// NOTIFICATIONS
-// ==========================================
-
-async function showNotifications(content) {
-  const { data, error } = await db
-    .from("notifications")
-    .select("*")
-    .eq("user_id", currentUser.id)
-    .order("created_at", { ascending: false });
-
-  if (error) {
-    content.textContent = error.message;
-    return;
-  }
-
-  const notifications = data || [];
-
-  content.innerHTML = notifications.map(item => `
-    <div class="feature-record">
-
-      <h3>${escapeFeatureText(item.title)}</h3>
-
-      <p>${escapeFeatureText(item.message)}</p>
-
-      <small>
-        ${item.is_read ? "Read" : "Unread"}
-      </small>
-
-      ${
-        !item.is_read
-          ? `<button class="mark-notification"
-              data-id="${item.id}">
-              Mark as Read
-            </button>`
-          : ""
-      }
-
-    </div>
-  `).join("") || "<p>No notifications.</p>";
-
-  content.querySelectorAll(".mark-notification").forEach(button => {
-    button.onclick = async () => {
-      const { error } = await db
-        .from("notifications")
-        .update({ is_read: true })
-        .eq("id", button.dataset.id)
-        .eq("user_id", currentUser.id);
-
-      if (error) {
-        alert(error.message);
-        return;
-      }
-
-      await showNotifications(content);
-    };
-  });
-}
-
-// ==========================================
-// USER PROFILE
-// ==========================================
-
-async function showProfile(content) {
-  const { data, error } = await db
-    .from("profiles")
-    .select("*")
-    .eq("id", currentUser.id)
-    .maybeSingle();
-
-  if (error) {
-    content.textContent = error.message;
-    return;
-  }
-
-  const profile = data || {};
-
-  content.innerHTML = `
-    <div class="feature-record">
-
-      <h2>
-        ${escapeFeatureText(
-          profile.full_name ||
-          currentUser.user_metadata?.full_name ||
-          currentUser.email
-        )}
-      </h2>
-
-      <p>Email: ${escapeFeatureText(currentUser.email)}</p>
-
-      <p>
-        Username:
-        ${escapeFeatureText(profile.username || "Not set")}
-      </p>
-
-      <p>
-        Plan:
-        ${escapeFeatureText(profile.plan || "Free")}
-      </p>
-
-      <p>
-        Plan expires:
-        ${profile.plan_expires_at
-          ? escapeFeatureText(
-              new Date(profile.plan_expires_at).toLocaleDateString()
-            )
-          : "Not set"}
-      </p>
-
-    </div>
-  `;
-}
-
-// ==========================================
-// PROJECT SEARCH
-// ==========================================
-
-async function searchProjectRecords() {
-  const input = $("projectSearchInput");
-  const results = $("projectSearchResults");
-
-  if (!input || !results) return;
-
-  const query = input.value.trim();
-
-  if (!query) {
-    results.textContent = "Enter something to search.";
-    return;
-  }
-
-  results.textContent = "Searching...";
-
-  let output = "";
-
-  for (const [feature, config] of Object.entries(featureTables)) {
-
-    const searchableFields = config.fields.filter(field =>
-      field.type === "text" || field.type === "textarea"
+    query = query.eq(
+      "project_id",
+      String(currentProject.id)
     );
 
-    for (const field of searchableFields) {
-
-      const { data, error } = await db
-        .from(config.table)
-        .select("*")
-        .eq("project_id", String(currentProject.id))
-        .ilike(field.key, `%${query}%`);
-
-      if (error) {
-        results.textContent = error.message;
-        return;
-      }
-
-      output += (data || []).map(item => `
-        <div class="feature-record">
-          <h3>
-            ${escapeFeatureText(
-              item.title ||
-              item.branch_name ||
-              item.commit_message ||
-              item.version
-            )}
-          </h3>
-
-          <small>
-            ${escapeFeatureText(feature)}
-          </small>
-        </div>
-      `).join("");
-    }
   }
 
-  results.innerHTML =
-    output || "<p>No results found.</p>";
-}
+  const { data, error } = await query;
 
-// ==========================================
-// BUTTON EVENTS
-// ==========================================
+  if (error) {
 
-function bindFeatureButtons() {
-  document.querySelectorAll("[data-feature]").forEach(button => {
+    console.error(error);
 
-    button.addEventListener("click", () => {
-      loadFeature(button.dataset.feature);
-    });
+    const message = document.createElement("p");
+
+    message.textContent = "Could not load records: " + error.message;
+
+    content.appendChild(message);
+
+    return;
+  }
+
+  const container = document.createElement("div");
+
+  container.style.marginTop = "15px";
+
+  (data || []).forEach(record => {
+
+    const item = document.createElement("div");
+
+    item.style.padding = "10px";
+    item.style.marginBottom = "8px";
+    item.style.border = "1px solid #26345f";
+    item.style.borderRadius = "8px";
+
+    const values = Object.entries(record)
+      .filter(([key]) =>
+        !["id", "user_id", "project_id"].includes(key)
+      )
+      .map(([key, value]) => key + ": " + (value ?? ""))
+      .join(" | ");
+
+    item.textContent = values || "Record";
+
+    container.appendChild(item);
 
   });
+
+  content.appendChild(container);
+
 }
 
-// ==========================================
-// LEXVORA PLATFORM - ALL BUTTON FIX
-// ==========================================
+// ==================================================
+// 37. BIND ALL BUTTONS
+// ==================================================
 
 function bindEvents() {
 
-    // NEW FILE
-    const newFileBtn =
-        $("newFileBtn") || $("newFileButton");
-
-    if (newFileBtn) {
-        newFileBtn.onclick = createNewFile;
-    }
-
-    // NEW FOLDER
-    const newFolderBtn =
-        $("newFolderBtn") || $("newFolderButton");
-
-    if (newFolderBtn) {
-        newFolderBtn.onclick = createNewFolder;
-    }
-
-    // UPLOAD FILE / ZIP
-    const uploadBtn =
-        $("uploadBtn") || $("uploadButton");
-
-    const zipInput =
-        $("zipInput") || $("projectZipInput");
-
-    if (uploadBtn && zipInput) {
-        uploadBtn.onclick = () => zipInput.click();
-        zipInput.onchange = uploadProjectZip;
-    }
-
-    // DOWNLOAD FILE / ZIP
-    const downloadBtn =
-        $("downloadZipBtn") || $("downloadProjectButton");
-
-    if (downloadBtn) {
-        downloadBtn.onclick = downloadProject;
-    }
-
-    // PREVIEW WEBSITE
-    const previewBtn =
-        $("previewBtn") || $("previewButton");
-
-    if (previewBtn) {
-        previewBtn.onclick = previewProject;
-    }
-
-    // DELETE WEBSITE
-    const deleteBtn =
-        $("deleteBtn") || $("deleteProjectButton");
-
-    if (deleteBtn) {
-        deleteBtn.onclick = deleteProject;
-    }
-
-    // RENAME PROJECT
-    const renameBtn = $("renameProjectButton");
-
-    if (renameBtn) {
-        renameBtn.onclick = renameProject;
-    }
-
-    // DELETE SELECTED FILE
-    const deleteFileBtn = $("deleteFileBtn");
-
-    if (deleteFileBtn) {
-        deleteFileBtn.onclick = deleteSelectedFile;
-    }
-
-    // SAVE FILE
-    const saveFileBtn =
-        $("saveFileBtn") || $("saveFileButton");
-
-    if (saveFileBtn) {
-        saveFileBtn.onclick = saveCurrentFile;
-    }
-
-    // SAVE PROJECT
-    const saveProjectBtn = $("saveProjectButton");
-
-    if (saveProjectBtn) {
-        saveProjectBtn.onclick = saveProject;
-    }
-
-    console.log("LEXVORA: All buttons initialized.");
-}
-
-// ==========================================
-// GLOBAL BUTTON FUNCTIONS
-// ==========================================
-
-window.createNewFile = createNewFile;
-window.createNewFolder = createNewFolder;
-window.uploadProjectZip = uploadProjectZip;
-window.downloadProject = downloadProject;
-window.previewProject = previewProject;
-window.deleteProject = deleteProject;
-window.deleteSelectedFile = deleteSelectedFile;
-window.saveCurrentFile = saveCurrentFile;
-window.saveProject = saveProject;
-window.renameProject = renameProject;
-// ==========================================
-// LEXVORA BOTTOM INFO CARDS
-// ==========================================
-
-function openFastEditor() {
-  const editor = document.getElementById("editorSection");
-
-  if (editor) {
-    editor.scrollIntoView({ behavior: "smooth" });
-    document.getElementById("codeEditor")?.focus();
-  } else {
-    alert("Code Editor not found!");
+  if ($("newFileBtn")) {
+    $("newFileBtn").onclick = createNewFile;
   }
-}
 
-function openCloudStorage() {
-  const upload = document.getElementById("zipInput");
-
-  if (upload) {
-    upload.click();
-  } else {
-    alert("ZIP Upload option not found!");
+  if ($("newFolderBtn")) {
+    $("newFolderBtn").onclick = createNewFolder;
   }
+
+  if ($("renameFileBtn")) {
+    $("renameFileBtn").onclick = renameSelectedFile;
+  }
+
+  if ($("deleteFileBtn")) {
+    $("deleteFileBtn").onclick = deleteSelectedFile;
+  }
+
+  if ($("uploadBtn") && $("zipInput")) {
+
+    $("uploadBtn").onclick = () => {
+      $("zipInput").click();
+    };
+
+    $("zipInput").onchange = uploadProjectZip;
+
+  }
+
+  if ($("downloadZipBtn")) {
+    $("downloadZipBtn").onclick = downloadProject;
+  }
+
+  if ($("previewBtn")) {
+    $("previewBtn").onclick = previewProject;
+  }
+
+  if ($("refreshPreviewBtn")) {
+    $("refreshPreviewBtn").onclick = previewProject;
+  }
+
+  if ($("renameBtn")) {
+    $("renameBtn").onclick = renameProject;
+  }
+
+  if ($("deleteBtn")) {
+    $("deleteBtn").onclick = deleteProject;
+  }
+
+  if ($("saveCodeBtn")) {
+    $("saveCodeBtn").onclick = saveCurrentFile;
+  }
+
+  if ($("saveProjectBtn")) {
+    $("saveProjectBtn").onclick = saveProject;
+  }
+
+  console.log("LEXVORA: All available buttons connected.");
+
 }
 
-async function checkSystemStatus() {
-  const status = document.getElementById("systemCardStatus");
+// ==================================================
+// 38. INITIALIZE PROJECT
+// ==================================================
 
-  if (!status) return;
+async function initializeProject() {
 
-  status.textContent = "Checking...";
+  if (isInitialized) return;
+
+  isInitialized = true;
 
   try {
-    const client = window.supabase.createClient(
-      window.SUPABASE_URL,
-      window.SUPABASE_KEY
-    );
 
-    const { data, error } = await client.auth.getUser();
+    setStatus("Connecting to LEXVORA...");
+
+    const {
+      data: { session },
+      error
+    } = await db.auth.getSession();
 
     if (error) throw error;
 
-    if (!data.user) {
-      status.textContent = "Login Required";
+    if (!session) {
+
+      window.location.href = "auth.html";
       return;
+
     }
 
-    const { error: storageError } = await client.storage
-      .from("project-files")
-      .list(data.user.id, { limit: 1 });
+    currentUser = session.user;
 
-    if (storageError) throw storageError;
+    initializeEditor();
 
-    status.textContent = "✓ System Online";
+    const loaded = await loadProject();
+
+    if (!loaded) return;
+
+    bindEvents();
+
+    bindFeatureButtons();
+
+    if (editor) {
+      editor.refresh();
+    }
+
+    previewProject();
+
+    setStatus("LEXVORA workspace ready.");
 
   } catch (error) {
-    console.error(error);
-    status.textContent = "⚠ Connection Error";
+
+    console.error("Initialization error:", error);
+
+    setStatus("Workspace initialization failed.");
+
+    showMessage(
+      "Workspace error: " + error.message
+    );
+
   }
+
 }
 
-document.addEventListener("DOMContentLoaded", () => {
-  checkSystemStatus();
-});
-// ==========================================
-// PAGE START
-// ==========================================
+// ==================================================
+// 39. START APPLICATION
+// ==================================================
 
 if (document.readyState === "loading") {
 
   document.addEventListener(
     "DOMContentLoaded",
-    initializeProject,
-    { once: true }
+    initializeProject
   );
 
 } else {
@@ -2102,3 +1613,7 @@ if (document.readyState === "loading") {
   initializeProject();
 
 }
+
+// ==================================================
+// END OF LEXVORA PLATFORM PROJECT.JS
+// ==================================================
