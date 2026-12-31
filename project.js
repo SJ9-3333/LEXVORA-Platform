@@ -1077,20 +1077,122 @@ async function downloadProject() {
     link.remove();
 
     setTimeout(() => {
-      URL.revokeObjectURL(url);
-    }, 3000);
+            URL.revokeObjectURL(url);
+    }, 1000);
 
-    showMessage("Download started.");
+    showMessage("Project download started.");
 
   } catch (error) {
     console.error("Download error:", error);
-
     alert("Download failed: " + error.message);
-
-    showMessage("Download failed.");
   }
 }
 
+// ==========================================
+// SAVE PROJECT TO SUPABASE
+// ==========================================
+
+async function saveProject() {
+  if (!currentProject || !currentUser) {
+    alert("Project or user not found.");
+    return;
+  }
+
+  try {
+    // Sync current editor content
+    if (selectedFile && editor && zipFiles[selectedFile]) {
+      syncEditor();
+    }
+
+    if (!window.JSZip) {
+      throw new Error("JSZip library not loaded.");
+    }
+
+    showMessage("Preparing project ZIP...");
+
+    const zip = new JSZip();
+
+    // Add all project files
+    for (const [path, file] of Object.entries(zipFiles)) {
+      if (file.dir) {
+        zip.folder(path.replace(/\/$/, ""));
+      } else {
+        zip.file(path, file.content);
+      }
+    }
+
+    const zipBlob = await zip.generateAsync({
+      type: "blob",
+      compression: "DEFLATE",
+      compressionOptions: { level: 6 }
+    });
+
+    const filePath =
+      currentUser.id + "/" +
+      currentProject.id + "/" +
+      "project-" + Date.now() + ".zip";
+
+    showMessage("Uploading project to Supabase...");
+
+    const { error: uploadError } = await db.storage
+      .from("project-files")
+      .upload(filePath, zipBlob, {
+        contentType: "application/zip",
+        upsert: false
+      });
+
+    if (uploadError) throw uploadError;
+
+    const oldPath = currentProject.file_path;
+
+    const { data: updatedProject, error: updateError } = await db
+      .from("projects")
+      .update({
+        file_path: filePath,
+        file_name: "project.zip",
+        file_size: zipBlob.size,
+        updated_at: new Date().toISOString()
+      })
+      .eq("id", currentProject.id)
+      .eq("user_id", currentUser.id)
+      .select("id");
+
+    if (updateError) {
+      await db.storage.from("project-files").remove([filePath]);
+      throw updateError;
+    }
+
+    if (!updatedProject || updatedProject.length === 0) {
+      await db.storage.from("project-files").remove([filePath]);
+      throw new Error("Project database record was not updated.");
+    }
+
+    currentProject.file_path = filePath;
+    currentProject.file_name = "project.zip";
+    currentProject.file_size = zipBlob.size;
+
+    if (oldPath && oldPath !== filePath) {
+      const { error } = await db.storage
+        .from("project-files")
+        .remove([oldPath]);
+
+      if (error) console.warn(error.message);
+    }
+
+    clearBlobUrls();
+
+    if ($("editorStatus")) {
+      $("editorStatus").textContent = "● Saved to cloud";
+    }
+
+    showMessage("Project successfully saved to Supabase!");
+
+  } catch (error) {
+    console.error("Save project error:", error);
+    showMessage("Save failed: " + error.message);
+    alert("Save failed: " + error.message);
+  }
+}
 // ==========================================
 // UPLOAD ZIP FILE
 // ==========================================
