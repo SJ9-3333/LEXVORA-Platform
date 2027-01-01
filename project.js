@@ -918,160 +918,185 @@ function getPreviewUrl(path) {
 }
 
 // ==================================================
-// 24. FIND INDEX FILE
+// 24. FIND MAIN HTML FILE
 // ==================================================
 
 function findIndexFile() {
+  syncEditor();
 
-  if (zipFiles["index.html"]) return "index.html";
+  const files = Object.keys(zipFiles).filter(path => {
+    const file = zipFiles[path];
 
-  const found = Object.keys(zipFiles).find(path =>
-    /(^|\/)index\.html$/i.test(path)
-  );
+    return file &&
+      !file.dir &&
+      /^(.+\/)?index\.html$/i.test(path) &&
+      String(file.content || "").trim().length > 0;
+  });
 
-  return found || null;
+  if (!files.length) return null;
+
+  const priorities = [
+    "index.html",
+    "public/index.html",
+    "dist/index.html",
+    "build/index.html"
+  ];
+
+  for (const priority of priorities) {
+    const found = files.find(
+      path => path.toLowerCase() === priority
+    );
+
+    if (found) return found;
+  }
+
+  return files.sort(
+    (a, b) => a.split("/").length - b.split("/").length
+  )[0];
 }
 
+
 // ==================================================
-// 25. RESOLVE ASSET PATH
+// 25. RESOLVE FILE PATH
 // ==================================================
 
-function resolveAssetPath(source, basePath) {
+function resolveZipPath(source, basePath) {
+  if (!source) return null;
 
-  if (!source) return source;
-
-  source = source.trim();
+  source = String(source).trim();
 
   if (
-    source.startsWith("http://") ||
-    source.startsWith("https://") ||
-    source.startsWith("data:") ||
-    source.startsWith("blob:") ||
-    source.startsWith("#") ||
-    source.startsWith("mailto:") ||
-    source.startsWith("tel:") ||
-    source.startsWith("//") ||
-    source.startsWith("javascript:")
+    /^(https?:|data:|blob:|\/\/|mailto:|tel:|javascript:|#)/i.test(source)
   ) {
-    return source;
+    return null;
   }
 
-  const clean = source.split("?")[0].split("#")[0];
+  source = source.split("#")[0].split("?")[0];
 
-  let path;
+  try {
+    source = decodeURIComponent(source);
+  } catch (e) {}
 
-  if (clean.startsWith("/")) {
+  const baseFolder = basePath.includes("/")
+    ? basePath.substring(0, basePath.lastIndexOf("/") + 1)
+    : "";
 
-    path = normalizePath(clean);
+  const combined = source.startsWith("/")
+    ? source.substring(1)
+    : baseFolder + source;
 
-  } else {
+  const parts = [];
 
-    const folder = basePath.includes("/")
-      ? basePath.substring(0, basePath.lastIndexOf("/") + 1)
-      : "";
+  combined.split("/").forEach(part => {
+    if (!part || part === ".") return;
 
-    path = normalizePath(folder + clean);
+    if (part === "..") {
+      parts.pop();
+    } else {
+      parts.push(part);
+    }
+  });
 
-  }
+  const resolved = parts.join("/");
 
-  if (zipFiles[path] && !zipFiles[path].dir) {
-    return getPreviewUrl(path);
-  }
-
-  return source;
+  return zipFiles[resolved] ? resolved : null;
 }
+
 
 // ==================================================
 // 26. BUILD PREVIEW HTML
 // ==================================================
 
 function buildPreviewHTML() {
-
   syncEditor();
 
   const indexPath = findIndexFile();
 
   if (!indexPath) {
-    return "<h2>index.html not found</h2>";
+    showMessage(
+      "ZIP में कोई valid, non-empty index.html नहीं मिली।",
+      "error"
+    );
+    return null;
   }
 
-  let html = String(zipFiles[indexPath].content || "");
+  const file = zipFiles[indexPath];
+
+  let html = String(file.content || "");
 
   if (!html.trim()) {
-    return "<h2>Welcome to LEXVORA Platform</h2><p>Your index.html is empty.</p>";
+    showMessage("HTML file खाली है।", "error");
+    return null;
   }
 
-  const basePath = indexPath;
+  function replaceAttribute(tag, attribute) {
+    const regex = new RegExp(
+      "(" + attribute + "\\s*=\\s*)([\"'])(.*?)\\2",
+      "gi"
+    );
+
+    return tag.replace(regex, (match, prefix, quote, value) => {
+      const resolved = resolveZipPath(value, indexPath);
+
+      if (!resolved) return match;
+
+      const url = getPreviewUrl(resolved);
+
+      return prefix + quote + url + quote;
+    });
+  }
 
   html = html.replace(
-    /(<img\b[^>]*?\bsrc\s*=\s*)(["'])(.*?)\2/gi,
-    (match, start, quote, src) =>
-      start + quote + resolveAssetPath(src, basePath) + quote
+    /<(?:img|script|source|video|audio|iframe)[^>]*>/gi,
+    tag => {
+      tag = replaceAttribute(tag, "src");
+      tag = replaceAttribute(tag, "poster");
+      return tag;
+    }
   );
 
   html = html.replace(
-    /(<script\b[^>]*?\bsrc\s*=\s*)(["'])(.*?)\2/gi,
-    (match, start, quote, src) =>
-      start + quote + resolveAssetPath(src, basePath) + quote
+    /<link\b[^>]*>/gi,
+    tag => replaceAttribute(tag, "href")
   );
 
   html = html.replace(
-    /(<link\b[^>]*?\bhref\s*=\s*)(["'])(.*?)\2/gi,
-    (match, start, quote, href) =>
-      start + quote + resolveAssetPath(href, basePath) + quote
-  );
+    /url\(\s*(['"]?)(.*?)\1\s*\)/gi,
+    (match, quote, value) => {
+      const resolved = resolveZipPath(value, indexPath);
 
-  html = html.replace(
-    /(<source\b[^>]*?\bsrc\s*=\s*)(["'])(.*?)\2/gi,
-    (match, start, quote, src) =>
-      start + quote + resolveAssetPath(src, basePath) + quote
-  );
+      if (!resolved) return match;
 
-  html = html.replace(
-    /(<video\b[^>]*?\bposter\s*=\s*)(["'])(.*?)\2/gi,
-    (match, start, quote, src) =>
-      start + quote + resolveAssetPath(src, basePath) + quote
-  );
-
-  html = html.replace(
-    /url\((["']?)(?!data:|https?:|blob:|\/\/|#)([^)'"]+)\1\)/gi,
-    (match, quote, src) =>
-      "url('" + resolveAssetPath(src, basePath) + "')"
+      return "url('" + getPreviewUrl(resolved) + "')";
+    }
   );
 
   return html;
 }
+
 
 // ==================================================
 // 27. PREVIEW PROJECT
 // ==================================================
 
 function previewProject() {
-
   const frame = $("previewFrame");
 
   if (!frame) {
-    showMessage("Preview frame not found.");
+    showMessage("Preview frame नहीं मिला।", "error");
     return;
   }
 
-  try {
+  clearBlobUrls();
 
-    clearBlobUrls();
+  const html = buildPreviewHTML();
 
-    const html = buildPreviewHTML();
+  if (!html) return;
 
-    frame.srcdoc = html;
+  frame.removeAttribute("src");
+  frame.srcdoc = html;
 
-    setStatus("Website preview updated.");
-
-  } catch (error) {
-
-    console.error("Preview error:", error);
-
-    showMessage("Preview failed: " + error.message);
-
-  }
+  showMessage("Website preview तैयार है।", "success");
 }
 
 // ==================================================
