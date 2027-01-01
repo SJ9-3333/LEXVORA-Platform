@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Publish Website - LEXVORA</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 20px;
+  background: #080d1e;
+  color: #fff;
+  font-family: Arial, sans-serif;
+}
+
+.container {
+  max-width: 750px;
+  margin: 50px auto;
+  background: #131d3b;
+  padding: 30px;
+  border-radius: 15px;
+}
+
+h1 {
+  color: #a78bfa;
+}
+
+.card {
+  background: #101832;
+  padding: 20px;
+  margin-top: 20px;
+  border-radius: 10px;
+}
+
+button {
+  padding: 13px 20px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  margin: 8px 5px 8px 0;
+  color: white;
+  background: #7138ff;
+}
+
+button:hover {
+  opacity: .85;
+}
+
+.secondary {
+  background: #26345f;
+}
+
+#status {
+  color: #13d6a0;
+  margin-top: 20px;
+  word-break: break-word;
+}
+
+input {
+  width: 100%;
+  padding: 13px;
+  background: #080d1e;
+  border: 1px solid #26345f;
+  color: white;
+  border-radius: 7px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>🚀 Publish Website</h1>
+
+<p>Publish your website with LEXVORA Platform.</p>
+
+<div class="card">
+<h3>Website Details</h3>
+
+<label>Website Name</label>
+<input id="siteName" placeholder="My Test Website">
+
+<br><br>
+
+<label>Project ID</label>
+<input id="projectId" placeholder="Enter Project ID">
+
+</div>
+
+<div class="card">
+<h3>Publishing</h3>
+
+<p id="publishStatus">Not Published</p>
+
+<button id="publishBtn">Publish Website</button>
+
+<button class="secondary" id="copyBtn">
+Copy Website URL
+</button>
+
+<button class="secondary" id="visitBtn">
+Visit Website
+</button>
+
+<button class="secondary" id="unpublishBtn">
+Unpublish Website
+</button>
+
+<p id="status"></p>
+
+</div>
+
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+
+let websiteURL = "";
+
+$("publishBtn").onclick = () => {
+  $("status").textContent =
+    "Publishing backend is not connected yet. Website has not been published.";
+};
+
+$("copyBtn").onclick = async () => {
+  if (!websiteURL) {
+    $("status").textContent =
+      "No published website URL available.";
+    return;
+  }
+
+  await navigator.clipboard.writeText(websiteURL);
+  $("status").textContent = "Website URL copied!";
+};
+
+$("visitBtn").onclick = () => {
+  if (websiteURL) {
+    window.open(websiteURL, "_blank");
+  } else {
+    $("status").textContent = "Website is not published yet.";
+  }
+};
+
+$("unpublishBtn").onclick = () => {
+  $("status").textContent =
+    "Unpublish backend is not connected yet.";
+};
+</script>
+
+</body>
+</html>
