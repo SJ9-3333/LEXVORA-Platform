@@ -118,40 +118,8 @@ Unpublish Website
 
 </div>
 
-<script>
-const $ = id => document.getElementById(id);
-
-let websiteURL = "";
-
-$("publishBtn").onclick = () => {
-  $("status").textContent =
-    "Publishing backend is not connected yet. Website has not been published.";
-};
-
-$("copyBtn").onclick = async () => {
-  if (!websiteURL) {
-    $("status").textContent =
-      "No published website URL available.";
-    return;
-  }
-
-  await navigator.clipboard.writeText(websiteURL);
-  $("status").textContent = "Website URL copied!";
-};
-
-$("visitBtn").onclick = () => {
-  if (websiteURL) {
-    window.open(websiteURL, "_blank");
-  } else {
-    $("status").textContent = "Website is not published yet.";
-  }
-};
-
-$("unpublishBtn").onclick = () => {
-  $("status").textContent =
-    "Unpublish backend is not connected yet.";
-};
-</script>
-
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script src="publish.js"></script>
 </body>
 </html>
