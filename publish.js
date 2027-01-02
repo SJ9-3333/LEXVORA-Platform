@@ -1,18 +1,21 @@
 // ==========================================
 // LEXVORA PLATFORM
 // WEBSITE PUBLISHING SYSTEM
-// publish.js
+// COMPLETE publish.js
 // ==========================================
 
 "use strict";
 
-// SUPABASE CONNECTION
+// ==========================================
+// 1. SUPABASE CONNECTION
+// ==========================================
+
 if (!window.supabase) {
   throw new Error("Supabase library missing.");
 }
 
 if (!window.SUPABASE_URL || !window.SUPABASE_KEY) {
-  throw new Error("Supabase keys missing.");
+  throw new Error("Supabase configuration missing.");
 }
 
 const db = window.supabase.createClient(
@@ -27,13 +30,11 @@ let currentProject = null;
 let websiteURL = "";
 
 // ==========================================
-// INITIALIZE
+// 2. INITIALIZE
 // ==========================================
 
 async function initializePublisher() {
-
   try {
-
     const {
       data: { user },
       error
@@ -51,7 +52,8 @@ async function initializePublisher() {
       window.location.search
     );
 
-    const projectId = params.get("id");
+    const projectId =
+      params.get("id") || $("projectId").value.trim();
 
     if (projectId) {
       $("projectId").value = projectId;
@@ -59,167 +61,192 @@ async function initializePublisher() {
     }
 
   } catch (error) {
-
-    console.error("Publisher error:", error);
-
+    console.error("Publisher initialization:", error);
     $("status").textContent = error.message;
-
   }
 }
 
 // ==========================================
-// LOAD PROJECT
+// 3. LOAD PROJECT
 // ==========================================
 
 async function loadProject(projectId) {
+  try {
+    $("status").textContent = "Loading project...";
 
-  const { data, error } = await db
-    .from("projects")
-    .select("*")
-    .eq("id", projectId)
-    .eq("user_id", currentUser.id)
-    .single();
+    const { data, error } = await db
+      .from("projects")
+      .select("*")
+      .eq("id", projectId)
+      .eq("user_id", currentUser.id)
+      .single();
 
-  if (error || !data) {
+    if (error || !data) {
+      currentProject = null;
+
+      $("status").textContent =
+        "Project not found or access denied.";
+
+      return;
+    }
+
+    currentProject = data;
+
+    $("siteName").value = data.name || "";
+
     $("status").textContent =
-      "Project not found or access denied.";
-    return;
+      "Project connected successfully.";
+
+  } catch (error) {
+    console.error(error);
+    $("status").textContent = error.message;
   }
-
-  currentProject = data;
-
-  $("siteName").value = data.name || "";
-
-  $("status").textContent =
-    "Project connected successfully.";
-
 }
 
 // ==========================================
-// PUBLISH WEBSITE
+// 4. PUBLISH WEBSITE
 // ==========================================
 
 async function publishWebsite() {
-
   if (!currentUser) {
     alert("Please login first.");
     return;
   }
 
-  if (!currentProject) {
-    const id = $("projectId").value.trim();
+  try {
+    if (!currentProject) {
+      const id = $("projectId").value.trim();
 
-    if (!id) {
-      alert("Enter Project ID.");
+      if (!id) {
+        alert("Enter Project ID.");
+        return;
+      }
+
+      await loadProject(id);
+    }
+
+    if (!currentProject) return;
+
+    const siteName = $("siteName").value.trim();
+
+    if (!siteName) {
+      alert("Enter website name.");
       return;
     }
 
-    await loadProject(id);
-  }
+    const button = $("publishBtn");
 
-  if (!currentProject) return;
+    button.disabled = true;
+    button.textContent = "Publishing...";
 
-  const siteName = $("siteName").value.trim();
+    $("status").textContent =
+      "Connecting to publishing server...";
 
-  if (!siteName) {
-    alert("Enter website name.");
-    return;
-  }
+    // Get current login token
+    const {
+      data: { session },
+      error: sessionError
+    } = await db.auth.getSession();
 
-  const button = $("publishBtn");
+    if (sessionError || !session) {
+      throw new Error("Login session expired. Please login again.");
+    }
 
-  button.disabled = true;
-  button.textContent = "Publishing...";
-
-  $("status").textContent =
-    "Connecting to publishing server...";
-
-  try {
-
-    // Secure server-side publishing.
-    // Edge Function must be deployed separately.
-
+    // Call deployed Edge Function
     const { data, error } = await db.functions.invoke(
-      "publish-website",
+      "smooth-responder",
       {
         body: {
-          project_id: currentProject.id,
-          site_name: siteName
+          projectId: currentProject.id
+        },
+        headers: {
+          Authorization: `Bearer ${session.access_token}`
         }
       }
     );
 
-    if (error) throw error;
+    if (error) {
+      throw error;
+    }
 
-    if (!data || !data.success || !data.public_url) {
+    if (!data || !data.success || !data.url) {
       throw new Error(
-        data?.message || "Publishing failed."
+        data?.error ||
+        data?.message ||
+        "Website publishing failed."
       );
     }
 
-    websiteURL = data.public_url;
+    // Save public URL
+    websiteURL = data.url;
 
     $("publishStatus").textContent =
       "Published Successfully ✓";
 
-    $("status").innerHTML =
-      'Website URL: <a href="' +
-      websiteURL +
-      '" target="_blank" rel="noopener">' +
-      websiteURL +
-      '</a>';
+    $("status").innerHTML = "";
+
+    const link = document.createElement("a");
+
+    link.href = websiteURL;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.textContent = websiteURL;
+
+    $("status").append(
+      document.createTextNode("Website URL: "),
+      link
+    );
 
     button.textContent = "Published";
 
-  } catch (error) {
+    console.log("Published URL:", websiteURL);
 
-    console.error(error);
+    alert("Website published successfully!");
+
+  } catch (error) {
+    console.error("Publishing error:", error);
 
     $("status").textContent =
-      "Publishing Error: " + error.message;
+      "Publishing Error: " +
+      (error.message || String(error));
 
-    button.textContent = "Publish Website";
+    $("publishStatus").textContent =
+      "Publishing Failed";
+
+    $("publishBtn").textContent =
+      "Publish Website";
 
   } finally {
-
-    button.disabled = false;
-
+    $("publishBtn").disabled = false;
   }
-
 }
 
 // ==========================================
-// COPY WEBSITE URL
+// 5. COPY WEBSITE URL
 // ==========================================
 
 async function copyWebsiteURL() {
-
   if (!websiteURL) {
     alert("Website is not published yet.");
     return;
   }
 
   try {
-
     await navigator.clipboard.writeText(websiteURL);
 
     $("status").textContent =
       "Website URL copied successfully!";
 
   } catch (error) {
-
     alert("Unable to copy URL.");
-
   }
-
 }
 
 // ==========================================
-// VISIT WEBSITE
+// 6. VISIT WEBSITE
 // ==========================================
 
 function visitWebsite() {
-
   if (!websiteURL) {
     alert("Website is not published yet.");
     return;
@@ -228,84 +255,43 @@ function visitWebsite() {
   window.open(
     websiteURL,
     "_blank",
-    "noopener"
+    "noopener,noreferrer"
   );
-
 }
 
 // ==========================================
-// UNPUBLISH WEBSITE
+// 7. UNPUBLISH WEBSITE
 // ==========================================
 
 async function unpublishWebsite() {
-
-  if (!currentProject || !websiteURL) {
-    alert("No published website found.");
-    return;
-  }
-
-  if (!confirm("Are you sure you want to unpublish?")) {
-    return;
-  }
-
-  const button = $("unpublishBtn");
-
-  button.disabled = true;
-
-  try {
-
-    const { data, error } = await db.functions.invoke(
-      "unpublish-website",
-      {
-        body: {
-          project_id: currentProject.id
-        }
-      }
-    );
-
-    if (error) throw error;
-
-    if (!data || !data.success) {
-      throw new Error(
-        data?.message || "Unpublishing failed."
-      );
-    }
-
-    websiteURL = "";
-
-    $("publishStatus").textContent =
-      "Not Published";
-
-    $("status").textContent =
-      "Website unpublished successfully.";
-
-  } catch (error) {
-
-    $("status").textContent =
-      "Error: " + error.message;
-
-  } finally {
-
-    button.disabled = false;
-
-  }
-
+  alert(
+    "Unpublish feature is not configured yet. " +
+    "We will add its secure Edge Function next."
+  );
 }
 
 // ==========================================
-// BUTTON EVENTS
+// 8. BUTTON EVENTS
 // ==========================================
 
-$("publishBtn").onclick = publishWebsite;
+document.addEventListener("DOMContentLoaded", () => {
 
-$("copyBtn").onclick = copyWebsiteURL;
+  if ($("publishBtn")) {
+    $("publishBtn").onclick = publishWebsite;
+  }
 
-$("visitBtn").onclick = visitWebsite;
+  if ($("copyBtn")) {
+    $("copyBtn").onclick = copyWebsiteURL;
+  }
 
-$("unpublishBtn").onclick = unpublishWebsite;
+  if ($("visitBtn")) {
+    $("visitBtn").onclick = visitWebsite;
+  }
 
-// ==========================================
-// START
-// ==========================================
+  if ($("unpublishBtn")) {
+    $("unpublishBtn").onclick = unpublishWebsite;
+  }
 
-initializePublisher();
+  initializePublisher();
+
+});
